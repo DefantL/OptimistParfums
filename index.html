@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Optimist Parfums — Profumeria Botanica & Sostenibile</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- HEADER & NAVBAR -->
+  <header class="site-header">
+    <div class="container header-content">
+      <a href="#" class="logo">Optimist <span>Parfums</span></a>
+      <nav aria-label="Navigazione principale">
+        <ul class="nav-links">
+          <li><a href="#catalogo">Fragranze</a></li>
+          <li><a href="#filosofia">Sostenibilità</a></li>
+        </ul>
+      </nav>
+      <button id="btn-apri-carrello" class="cart-toggle" aria-label="Apri carrello">
+        Carrello (<span id="cart-count">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container">
+        <h1>Scent the future, naturally.</h1>
+        <p>Fragranze artigianali ecologiche, vegane e cruelty-free con flaconi ricaricabili.</p>
+      </div>
+    </section>
+
+    <!-- FILTRI & CATALOGO (Area Vlad & Marko) -->
+    <section id="catalogo" class="container catalogo-section">
+      <div class="filtri-bar">
+        <input type="search" id="search-input" placeholder="Cerca fragranza o nota olfattiva..." aria-label="Cerca fragranza">
+        
+        <select id="category-filter" aria-label="Filtra per categoria">
+          <option value="all">Tutte le categorie</option>
+          <option value="Eau de Parfum">Eau de Parfum</option>
+          <option value="Eau de Toilette">Eau de Toilette</option>
+          <option value="Cofanetti & Refill">Cofanetti & Refill</option>
+        </select>
+
+        <select id="sort-price" aria-label="Ordina per prezzo">
+          <option value="default">Ordina per...</option>
+          <option value="asc">Prezzo: dal più basso</option>
+          <option value="desc">Prezzo: dal più alto</option>
+        </select>
+      </div>
+
+      <!-- Griglia dinamica popolata da JS -->
+      <div id="products-grid" class="products-grid"></div>
+    </section>
+  </main>
+
+  <!-- MODALE DETTAGLIO PRODOTTO & PIRAMIDE OLFATTIVA (Area Gabriele) -->
+  <dialog id="product-modal" class="product-modal">
+    <div id="modal-content"></div>
+    <button id="btn-chiudi-modale" aria-label="Chiudi dettaglio">Chiudi</button>
+  </dialog>
+
+  <!-- CARRELLO LATERALE & CHECKOUT (Area Ludovico) -->
+  <aside id="cart-drawer" class="cart-drawer" aria-hidden="true">
+    <div class="cart-header">
+      <h2>Il tuo Carrello</h2>
+      <button id="btn-chiudi-carrello" aria-label="Chiudi carrello">&times;</button>
+    </div>
+    <p id="shipping-notice" class="shipping-notice">Spedizione gratuita sopra i 60,00 €</p>
+    <div id="cart-items" class="cart-items"></div>
+    <div class="cart-footer">
+      <p>Totale: <strong id="cart-total">0,00 €</strong></p>
+      <button id="btn-procedi-checkout" class="btn-primary">Procedi al Checkout</button>
+    </div>
+  </aside>
+
+  <!-- SCRIPT (Ordine importante: prima i dati, poi la logica) -->
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
