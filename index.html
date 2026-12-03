@@ -3,82 +3,174 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Optimist Parfums — Profumeria Botanica & Sostenibile</title>
+  <title>Optimist Parfums — Ur authenticity makes u smell better btw</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-  <!-- HEADER & NAVBAR -->
+  <!-- BARRA ANNUNCIO FISSA -->
+  <div class="top-bar">
+    ✦ Ur authenticity makes u smell better btw • 100% Clean &amp; Refillable • Spedizione gratis sopra i 60€
+  </div>
+
+  <!-- HEADER -->
   <header class="site-header">
     <div class="container header-content">
-      <a href="#" class="logo">Optimist <span>Parfums</span></a>
+      <a href="#" class="logo">
+        optimist<span class="logo-dot">.</span>parfums
+      </a>
+
       <nav aria-label="Navigazione principale">
         <ul class="nav-links">
-          <li><a href="#catalogo">Fragranze</a></li>
-          <li><a href="#filosofia">Sostenibilità</a></li>
+          <li><a href="#catalogo">I Profumi</a></li>
+          <li><a href="#filosofia">100% Clean</a></li>
         </ul>
       </nav>
-      <button id="btn-apri-carrello" class="cart-toggle" aria-label="Apri carrello">
-        Carrello (<span id="cart-count">0</span>)
+
+      <button id="btn-apri-carrello" class="cart-toggle" type="button" aria-label="Apri carrello">
+        <span>Bag</span>
+        <span id="cart-count" class="cart-badge">0</span>
       </button>
     </div>
   </header>
 
   <!-- CONTENUTO PRINCIPALE -->
   <main>
-    <!-- HERO -->
+    <!-- HERO SECTION -->
     <section class="hero">
-      <div class="container">
-        <h1>Scent the future, naturally.</h1>
-        <p>Fragranze artigianali ecologiche, vegane e cruelty-free con flaconi ricaricabili.</p>
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <span class="pill-sticker">★ 10/10 Blind-Test Approved • Bio &amp; Refillable</span>
+          <h1 class="hero-title">
+            Ur authenticity makes u <em>smell better btw.</em>
+          </h1>
+          <p class="hero-subtitle">
+            Fragranze dolci, fresche e facili da amare — dalla vaniglia montata al vibe "appena uscito dalla doccia". Fatte con ingredienti biologici puliti e flaconi che ricarichi all'infinito.
+          </p>
+          <div class="hero-actions">
+            <a href="#catalogo" class="btn-primary">Trova il tuo Profumo</a>
+            <a href="#filosofia" class="btn-secondary">Perché Clean</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-card-pop">
+            <img 
+              src="https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&w=800&q=80" 
+              alt="Flacone Optimist Parfums"
+              onerror="this.src='https://placehold.co/600x700/FCE7F3/141414?text=optimist.parfums'"
+            >
+            <div class="pop-badge-pink">10/10 Compliments</div>
+            <div class="pop-badge-matcha">Bio &amp; Refill ♻</div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- FILTRI & CATALOGO (Area Vlad & Marko) -->
+    <!-- CATALOGO & FILTRI (Area Vlad & Marko) -->
     <section id="catalogo" class="container catalogo-section">
-      <div class="filtri-bar">
-        <input type="search" id="search-input" placeholder="Cerca fragranza o nota olfattiva..." aria-label="Cerca fragranza">
-        
-        <select id="category-filter" aria-label="Filtra per categoria">
-          <option value="all">Tutte le categorie</option>
-          <option value="Eau de Parfum">Eau de Parfum</option>
-          <option value="Eau de Toilette">Eau de Toilette</option>
-          <option value="Cofanetti & Refill">Cofanetti & Refill</option>
-        </select>
-
-        <select id="sort-price" aria-label="Ordina per prezzo">
-          <option value="default">Ordina per...</option>
-          <option value="asc">Prezzo: dal più basso</option>
-          <option value="desc">Prezzo: dal più alto</option>
-        </select>
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">The Drop</span>
+          <h2>Scegli la tua <em>vibe</em></h2>
+        </div>
+        <p class="section-desc">Cerca una nota (es. vaniglia, pistacchio, mela, bergamotto) o filtra per categoria.</p>
       </div>
 
-      <!-- Griglia dinamica popolata da JS -->
+      <div class="filtri-bar">
+        <div class="search-wrapper">
+          <input type="search" id="search-input" placeholder="Cerca nome o nota (es. vaniglia, cocco, mela)..." aria-label="Cerca fragranza">
+        </div>
+
+        <div class="select-group">
+          <select id="category-filter" aria-label="Filtra per categoria">
+            <option value="all">Tutte le categorie</option>
+            <option value="Eau de Parfum">Eau de Parfum</option>
+            <option value="Eau de Toilette">Eau de Toilette</option>
+            <option value="Cofanetti & Refill">Cofanetti &amp; Refill</option>
+          </select>
+
+          <select id="sort-price" aria-label="Ordina per prezzo">
+            <option value="default">Ordina: Più virali</option>
+            <option value="asc">Prezzo: dal più basso</option>
+            <option value="desc">Prezzo: dal più alto</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Griglia dinamica popolata da Vlad in js/app.js -->
       <div id="products-grid" class="products-grid"></div>
+    </section>
+
+    <!-- PERCHÉ CLEAN -->
+    <section id="filosofia" class="perks-section">
+      <div class="container perks-grid">
+        <div class="perk-card perk-matcha">
+          <span class="perk-tag">01 / BIO</span>
+          <h3>Ingredienti 100% Clean</h3>
+          <p>Coltivazioni biologiche certificate, zero parabeni e zero ingredienti aggressivi sulla pelle.</p>
+        </div>
+        <div class="perk-card perk-pink">
+          <span class="perk-tag">02 / REFILL</span>
+          <h3>Ricarichi e risparmi</h3>
+          <p>Quando finisce, sviti il tappo e usi le nostre ricariche eco: meno plastica, più profumo.</p>
+        </div>
+        <div class="perk-card perk-white">
+          <span class="perk-tag">03 / ETHICAL</span>
+          <h3>Vegan &amp; Cruelty-Free</h3>
+          <p>Nessun test sugli animali e massima trasparenza su tutto quello che c'è dentro la boccetta.</p>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- MODALE DETTAGLIO PRODOTTO & PIRAMIDE OLFATTIVA (Area Gabriele) -->
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <a href="#" class="logo footer-logo">optimist<span class="logo-dot">.</span>parfums</a>
+      <p>© 2026 Optimist Parfums — Ur authenticity makes u smell better btw.</p>
+    </div>
+  </footer>
+
+  <!-- MODALE PRODOTTO (Area Gabriele) -->
   <dialog id="product-modal" class="product-modal">
-    <div id="modal-content"></div>
-    <button id="btn-chiudi-modale" aria-label="Chiudi dettaglio">Chiudi</button>
+    <div class="modal-inner">
+      <button id="btn-chiudi-modale" class="modal-close-btn" type="button" aria-label="Chiudi dettaglio">&times;</button>
+      <div id="modal-content"></div>
+    </div>
   </dialog>
 
-  <!-- CARRELLO LATERALE & CHECKOUT (Area Ludovico) -->
+  <!-- CARRELLO LATERALE (Area Ludovico) -->
+  <div id="cart-backdrop" class="cart-backdrop"></div>
   <aside id="cart-drawer" class="cart-drawer" aria-hidden="true">
     <div class="cart-header">
-      <h2>Il tuo Carrello</h2>
-      <button id="btn-chiudi-carrello" aria-label="Chiudi carrello">&times;</button>
+      <h2>La tua Bag</h2>
+      <button id="btn-chiudi-carrello" class="icon-close-btn" type="button" aria-label="Chiudi carrello">&times;</button>
     </div>
-    <p id="shipping-notice" class="shipping-notice">Spedizione gratuita sopra i 60,00 €</p>
-    <div id="cart-items" class="cart-items"></div>
+
+    <div class="shipping-bar-wrapper">
+      <p id="shipping-notice" class="shipping-notice">Spedizione gratuita sopra i 60,00 €</p>
+      <div class="shipping-progress">
+        <div id="shipping-progress-fill" class="shipping-progress-fill"></div>
+      </div>
+    </div>
+
+    <div id="cart-items" class="cart-items">
+      <p class="cart-empty-msg">La tua bag è vuota. Aggiungi il tuo prossimo compliment-getter!</p>
+    </div>
+
     <div class="cart-footer">
-      <p>Totale: <strong id="cart-total">0,00 €</strong></p>
-      <button id="btn-procedi-checkout" class="btn-primary">Procedi al Checkout</button>
+      <div class="cart-total-row">
+        <span>Totale</span>
+        <strong id="cart-total">0,00 €</strong>
+      </div>
+      <button id="btn-procedi-checkout" class="btn-primary btn-full" type="button">Vai al Checkout</button>
     </div>
   </aside>
 
-  <!-- SCRIPT (Ordine importante: prima i dati, poi la logica) -->
   <script src="js/products.js"></script>
   <script src="js/app.js"></script>
 </body>
