@@ -1,42 +1,35 @@
-# StillWear — Sustainable Streetwear E-Commerce
+# OptimistParfumes — Profumeria Botanica & Sostenibile
 
-> *Stillness in a fast world.* Moda streetwear etica, prodotta in piccole tirature con cotone organico certificato GOTS e materiali riciclati.
+> **Scent the future, naturally.** Fragranze artigianali ecologiche, vegane e cruelty-free, create con estratti botanici puri e flaconi ricaricabili.
 
-Progetto realizzato dall'agenzia web **StillWear** (Classe 5ª Informatica) su commissione della **Prof.ssa Valentina Villani** e di **Miriam Sutera**[cite: 1].
+Progetto realizzato dall'agenzia web **OptimistParfumes** (Classe 5ª Informatica) su commissione della **Prof.ssa Valentina Villani** e di **Miriam Sutera**.
 
 ---
 
 ## 1. Il Brand e la Visione Commerciale
-
-**StillWear** nasce per contrastare il fast fashion unendo l'estetica urban/oversize alla sostenibilità ambientale[cite: 1]:
-
-* **Materiali Certificati:** 100% cotone organico pettinato e inchiostri ad acqua atossici[cite: 1].
-* **Drop Limitati:** Ogni capo è prodotto in quantità numerate per evitare sprechi di magazzino e garantire esclusività[cite: 1].
-* **Trasparenza e Guida alle Taglie:** Schede prodotto dettagliate con vestibilità (*boxy fit*, *oversize*) e guida alle taglie integrata per ridurre i resi[cite: 1].
+**OptimistParfumes** unisce l'alta profumeria di nicchia al rispetto per l'ambiente, offrendo un'esperienza d'acquisto digitale chiara e coinvolgente:
+* **Ingredienti 100% Naturali & Vegan:** Alcol biologico da grano italiano, oli essenziali estratti a freddo e zero ftalati o coloranti sintetici.
+* **Edizioni Limitate & Ricaricabili:** Fragranze prodotte in piccoli lotti stagionali con sistema *Refill* per ridurre lo spreco di vetro e plastica.
+* **Piramide Olfattiva & Scelta Formato:** Schede prodotto dettagliate con note di testa, cuore e fondo, intensità della fragranza e selezione del formato (`30 ml`, `50 ml`, `100 ml`).
 
 ---
 
 ## 2. Stack Tecnologico e Architettura
-
-Il progetto è sviluppato interamente in tecnologia **Vanilla Web** (nessun framework JS esterno)[cite: 1], puntando su prestazioni, pulizia del codice e compatibilità:
-
-* **HTML5 Semantico:** Struttura accessibile (`<header>`, `<main>`, `<section>`, `<dialog>` / `<aside>` per modali e drawer).
+Il progetto è sviluppato interamente in tecnologia **Vanilla Web** (nessun framework JS esterno), puntando su prestazioni, pulizia del codice e responsività:
+* **HTML5 Semantico:** Struttura accessibile (`<header>`, `<main>`, `<section>`, `<dialog>`/`<aside>` per modali e carrello laterale).
 * **CSS3 Moderno:**
-  * **CSS Grid** per il catalogo prodotti responsive.
-  * **Flexbox** per la barra di navigazione, i filtri e il layout interno del carrello.
-  * **Custom Properties (Variabili CSS)** per gestire la palette colori organica (verde salvia, sabbia, antracite, bianco sporco).
+  * **CSS Grid** per la griglia dinamica del catalogo fragranze.
+  * **Flexbox** per la barra di navigazione, i controlli di filtro/ricerca e il layout del carrello.
+  * **Custom Properties (Variabili CSS)** per la palette colori botanica ed elegante (verde bosco, sabbia/avorio, oro satinato, antracite).
 * **JavaScript (ES6+):**
-  * Caricamento dinamico del catalogo da struttura dati (`products.json` / array di oggetti)[cite: 1].
-  * Motore di ricerca in tempo reale, filtro per categoria e ordinamento per prezzo[cite: 1].
-  * Gestione dello stato del carrello con persistenza tramite `localStorage`.
-  * Validazione lato client del form di checkout tramite Constraint Validation API e Regex[cite: 2].
+  * Rendering dinamico del catalogo da struttura dati locale (`products.js` / JSON).
+  * Sistema di ricerca in tempo reale, filtro per famiglia/categoria (*Eau de Parfum*, *Eau de Toilette*, *Cofanetti & Refill*) e ordinamento per prezzo.
+  * Carrello interattivo con gestione quantità, calcolo automatico della spedizione gratuita (sopra i 60,00 €) e persistenza tramite `localStorage`.
+  * Validazione lato cliente del form di checkout e schermata di conferma ordine.
 
 ---
 
-## 3. Avvio del Progetto in Locale
-
-*(Sezione richiesta dal capitolato: compilala non appena create i file base)*[cite: 2]
-
-1. Clona il repository:
+## 3. Istruzioni per l'Avvio in Locale
+1. Clonare il repository:
    ```bash
-   git clone [https://github.com/DefantL/StillWear.git](https://github.com/DefantL/StillWear.git)
+   git clone [https://github.com/](https://github.com/)<vostro-username>/optimist-parfumes.git
