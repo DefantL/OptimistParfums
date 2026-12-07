@@ -7,7 +7,291 @@
 // ==========================================
 // 1. CATALOGO, RICERCA E FILTRI (Area Vlad)
 // ==========================================
+const appState = {
+  activeCategory: "Tutte",
+  searchQuery: "",
+  sortOption: "default",
 
+  currentModalPerfume: null,
+  selectedSize: 50,
+  selectedMultiplier: 1,
+  selectedBottleType: "Flacone Standard",
+  selectedDiscount: 0,
+
+  cart: [],
+  toastTimeoutId: null,
+
+  mariah: {
+    isOpen: false,
+    mood: "giorno-fresco",
+    noteFamily: "",
+    intensityLevel: 3,
+    preferRefill: false
+  }
+};
+
+const dom = {
+  // Area 1: Catalogo & Filtri
+  productsGrid: document.getElementById("products-grid"),
+  resultsCounter: document.getElementById("results-counter"),
+  categoryFilters: document.getElementById("category-filters"),
+  searchInput: document.getElementById("search-input"),
+  sortSelect: document.getElementById("sort-select"),
+  resetFiltersBtn: document.getElementById("reset-filters-btn"),
+
+  // Area 2: Modale Piramide Olfattiva
+  productModal: document.getElementById("product-modal"),
+  closeModalBtn: document.getElementById("close-modal-btn"),
+  modalLandscapeBg: document.getElementById("modal-landscape-bg"),
+  modalArtworkBox: document.getElementById("modal-artwork-box"),
+  modalCategoryBadge: document.getElementById("modal-category-badge"),
+  modalRefillBadge: document.getElementById("modal-refill-badge"),
+  modalLandscapeLabel: document.getElementById("modal-landscape-label"),
+  modalTitle: document.getElementById("modal-title"),
+  modalDesc: document.getElementById("modal-desc"),
+  modalIntensity: document.getElementById("modal-intensity"),
+  olfactoryPyramid: document.getElementById("olfactory-pyramid"),
+  modalNoteTop: document.getElementById("modal-note-top"),
+  modalNoteHeart: document.getElementById("modal-note-heart"),
+  modalNoteBase: document.getElementById("modal-note-base"),
+  sizeSelector: document.getElementById("size-selector"),
+  bottleSelector: document.getElementById("bottle-selector"),
+  refillOptionBtn: document.getElementById("refill-option-btn"),
+  modalPrice: document.getElementById("modal-price"),
+  modalAddBtn: document.getElementById("modal-add-btn"),
+
+  // Area 3: Carrello & Checkout
+  openCartBtn: document.getElementById("open-cart-btn"),
+  closeCartBtn: document.getElementById("close-cart-btn"),
+  clearCartBtn: document.getElementById("clear-cart-btn"),
+  cartOverlay: document.getElementById("cart-overlay"),
+  cartDrawer: document.getElementById("cart-drawer"),
+  perfumeSprayFx: document.getElementById("perfume-spray-fx"),
+  cartBadge: document.getElementById("cart-badge"),
+  shippingTracker: document.getElementById("shipping-tracker"),
+  shippingMessage: document.getElementById("shipping-message"),
+  shippingProgressBar: document.getElementById("shipping-progress-bar"),
+  cartItemsView: document.getElementById("cart-items-view"),
+  cartItemsList: document.getElementById("cart-items-list"),
+  cartFooter: document.getElementById("cart-footer"),
+  cartSubtotalEl: document.getElementById("cart-subtotal"),
+  cartShippingEl: document.getElementById("cart-shipping"),
+  cartTotalEl: document.getElementById("cart-total"),
+  goToCheckoutBtn: document.getElementById("go-to-checkout-btn"),
+  checkoutView: document.getElementById("checkout-view"),
+  backToCartBtn: document.getElementById("back-to-cart-btn"),
+  checkoutForm: document.getElementById("checkout-form"),
+  orderSuccessView: document.getElementById("order-success-view"),
+  orderSummaryText: document.getElementById("order-summary-text"),
+  orderReceiptBox: document.getElementById("order-receipt-box"),
+  continueShoppingBtn: document.getElementById("continue-shopping-btn"),
+
+  // Area 4: Extra (Marquee, Viste Azienda, Toast)
+  topPerfumesMarquee: document.getElementById("top-perfumes-marquee"),
+  navCatalogBtn: document.getElementById("nav-catalog-btn"),
+  navHowWeWorkBtn: document.getElementById("nav-how-we-work-btn"),
+  heroExploreBtn: document.getElementById("hero-explore-btn"),
+  heroProcessBtn: document.getElementById("hero-process-btn"),
+  backToCatalogBtn: document.getElementById("back-to-catalog-btn"),
+  processGoCatalogBtn: document.getElementById("process-go-catalog-btn"),
+  brandHomeLink: document.getElementById("brand-home-link"),
+  catalogSection: document.getElementById("catalogo-section"),
+  howWeWorkSection: document.getElementById("how-we-work-section"),
+  processStepsGrid: document.getElementById("process-steps-grid"),
+  toastNotification: document.getElementById("toast-notification"),
+  toastMessage: document.getElementById("toast-message")
+};
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function formatPrice(value) {
+  return Number(value).toFixed(2).replace(".", ",") + " €";
+}
+
+function getCatalog() {
+  return typeof perfumesCatalog !== "undefined" && Array.isArray(perfumesCatalog)
+    ? perfumesCatalog
+    : [];
+}
+
+function renderRealisticBottleScene(perfume) {
+  return `
+    <img
+      src="${escapeHtml(perfume.immagineFlacone)}"
+      alt="Flacone ${escapeHtml(perfume.nome)} — ${escapeHtml(perfume.paesaggio)}"
+      class="bottle-real-photo"
+      loading="lazy"
+    >
+  `;
+}
+
+function getFilteredAndSortedPerfumes() {
+  const catalog = getCatalog();
+  const q = appState.searchQuery.trim().toLowerCase();
+
+  const filtered = catalog.filter((perfume) => {
+    const matchesCategory =
+      appState.activeCategory === "Tutte" ||
+      perfume.categoria === appState.activeCategory;
+
+    const searchableText = [
+      perfume.nome,
+      perfume.categoria,
+      perfume.paesaggio,
+      perfume.descrizione,
+      perfume.noteTesta,
+      perfume.noteCuore,
+      perfume.noteFondo
+    ].join(" ").toLowerCase();
+
+    return matchesCategory && (q === "" || searchableText.includes(q));
+  });
+
+  const sorted = [...filtered];
+  if (appState.sortOption === "price-asc" || appState.sortOption === "asc") {
+    sorted.sort((a, b) => a.prezzoBase - b.prezzoBase);
+  } else if (appState.sortOption === "price-desc" || appState.sortOption === "desc") {
+    sorted.sort((a, b) => b.prezzoBase - a.prezzoBase);
+  } else if (appState.sortOption === "name-asc") {
+    sorted.sort((a, b) => a.nome.localeCompare(b.nome));
+  }
+
+  return sorted;
+}
+
+function renderCatalog() {
+  if (!dom.productsGrid) return;
+
+  const catalog = getCatalog();
+  const perfumesToShow = getFilteredAndSortedPerfumes();
+
+  if (dom.resultsCounter) {
+    dom.resultsCounter.textContent = `Visualizzate ${perfumesToShow.length} di ${catalog.length} fragranze botaniche`;
+  }
+
+  if (perfumesToShow.length === 0) {
+    dom.productsGrid.innerHTML = `
+      <div class="empty-state">
+        <h3>Nessuna fragranza trovata</h3>
+        <p>Prova a cercare un'altra nota olfattiva oppure premi Reset.</p>
+      </div>
+    `;
+    return;
+  }
+
+  dom.productsGrid.innerHTML = perfumesToShow
+    .map((perfume) => {
+      const refillBadge = perfume.ricaricabile
+        ? `<span class="tag-chip tag-refill">♻ Refill</span>`
+        : `<span class="tag-chip">Ed. Limitata</span>`;
+
+      return `
+        <article
+          class="product-card"
+          data-card-id="${escapeHtml(perfume.id)}"
+          style="--card-accent: ${escapeHtml(perfume.coloreAccento)}; --landscape-url: url('${escapeHtml(perfume.immaginePaesaggio)}');"
+        >
+          <div class="card-landscape-layer" aria-hidden="true"></div>
+
+          <div class="card-media">
+            <div class="card-top-tags">
+              <span class="tag-chip">${escapeHtml(perfume.categoria)}</span>
+              ${refillBadge}
+            </div>
+            <div class="card-artwork-frame">
+              ${renderRealisticBottleScene(perfume)}
+            </div>
+          </div>
+
+          <div class="card-body">
+            <p class="card-landscape-name">${escapeHtml(perfume.paesaggio)}</p>
+            <h2 class="card-title">${escapeHtml(perfume.nome)}</h2>
+            <p class="card-notes-preview">
+              <strong>Note:</strong> ${escapeHtml(perfume.noteTesta)}, ${escapeHtml(perfume.noteCuore)}
+            </p>
+            <p class="card-base-hint">Fondo: ${escapeHtml(perfume.noteFondo)} • Clicca per piramide</p>
+
+            <div class="card-footer">
+              <div class="card-price">
+                ${formatPrice(perfume.prezzoBase)} <small>/ 50 ml</small>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn-outline" data-action="details" data-id="${escapeHtml(perfume.id)}">
+                  Scopri
+                </button>
+                <button type="button" class="btn-quick-add" data-action="quick-add" data-id="${escapeHtml(perfume.id)}">
+                  Acquista
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function initCatalogEvents() {
+  dom.categoryFilters?.addEventListener("click", (event) => {
+    const btn = event.target.closest(".filter-btn");
+    if (!btn) return;
+
+    appState.activeCategory = btn.dataset.category;
+    dom.categoryFilters.querySelectorAll(".filter-btn").forEach((el) => el.classList.remove("active"));
+    btn.classList.add("active");
+    renderCatalog();
+  });
+
+  dom.searchInput?.addEventListener("input", (event) => {
+    appState.searchQuery = event.target.value;
+    renderCatalog();
+  });
+
+  dom.sortSelect?.addEventListener("change", (event) => {
+    appState.sortOption = event.target.value;
+    renderCatalog();
+  });
+
+  dom.resetFiltersBtn?.addEventListener("click", () => {
+    appState.activeCategory = "Tutte";
+    appState.searchQuery = "";
+    appState.sortOption = "default";
+    if (dom.searchInput) dom.searchInput.value = "";
+    if (dom.sortSelect) dom.sortSelect.value = "default";
+    dom.categoryFilters?.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.category === "Tutte");
+    });
+    renderCatalog();
+  });
+
+  dom.productsGrid?.addEventListener("click", (event) => {
+    const quickAddBtn = event.target.closest("button[data-action='quick-add']");
+    if (quickAddBtn) {
+      event.stopPropagation();
+      window.addToCart(quickAddBtn.dataset.id, 50, "Flacone Standard", null, true);
+      return;
+    }
+
+    const detailsBtn = event.target.closest("button[data-action='details']");
+    if (detailsBtn) {
+      event.stopPropagation();
+      window.openProductModal(detailsBtn.dataset.id);
+      return;
+    }
+
+    const clickedCard = event.target.closest(".product-card");
+    if (clickedCard?.dataset.cardId) {
+      window.openProductModal(clickedCard.dataset.cardId);
+    }
+  });
+}
 
 // ==========================================
 // 2. MODALE PIRAMIDE OLFATTIVA (Area Gabriele)
