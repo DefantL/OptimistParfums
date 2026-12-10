@@ -751,6 +751,11 @@ function handleCheckoutSubmit(event) {
     `;
   }
 
+
+  appState.promoDiscountRate = 0;
+  appState.activePromoCode = "";
+  if (dom.promoCodeInput) dom.promoCodeInput.value = "";
+  if (dom.promoStatusMsg) dom.promoStatusMsg.hidden = true;
   appState.cart = [];
   saveCartToStorage();
   renderCart();
