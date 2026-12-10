@@ -479,6 +479,7 @@ function openCartDrawer() {
   dom.cartDrawer?.classList.add("open");
   dom.cartDrawer?.setAttribute("aria-hidden", "false");
   if (typeof triggerPerfumeSprayAnimation === "function") triggerPerfumeSprayAnimation();
+   dom.closeCartBtn?.focus();
 }
 
 function closeCartDrawer() {
