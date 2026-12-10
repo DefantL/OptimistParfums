@@ -210,6 +210,7 @@ const companyProcessSteps = Object.freeze([
 /* ==========================================================================
    MOTORE DI RACCOMANDAZIONE PER MariahTheOptimist
    ========================================================================== */
+/** Calcola e restituisce i 3 profumi più affini alle preferenze selezionate su MariahTheOptimist */
 function getRecommendedPerfumes({ mood, noteFamily, intensityLevel, preferRefill }) {
   const scored = perfumesCatalog.map((perfume) => {
     let score = 0;
