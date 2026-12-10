@@ -2065,3 +2065,117 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+15. NEWSLETTER & CODICE SCONTO BENVENUTO10
+   ========================================================================== */
+.newsletter-section {
+  position: relative;
+  z-index: 1;
+  padding: 0 0 3.5rem;
+}
+
+.newsletter-box {
+  background: var(--bg-sand);
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.4rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.newsletter-text {
+  flex: 1 1 360px;
+}
+
+.newsletter-text h2 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--burgundy);
+  line-height: 1.1;
+  margin-bottom: 0.35rem;
+}
+
+.newsletter-text em {
+  color: var(--cinnamon);
+  font-style: italic;
+}
+
+.newsletter-text p {
+  font-size: 0.9rem;
+  color: var(--espresso-muted);
+}
+
+.newsletter-form {
+  flex: 1 1 320px;
+  display: flex;
+  gap: 0.6rem;
+}
+
+.newsletter-feedback {
+  width: 100%;
+  background: var(--bg-ivory);
+  border: 1px dashed var(--sage);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 1rem;
+  font-size: 0.86rem;
+  color: var(--sage);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.newsletter-feedback[hidden] {
+  display: none;
+}
+
+.promo-code-badge {
+  background: var(--burgundy);
+  color: var(--bg-ivory);
+  padding: 0.2rem 0.65rem;
+  border-radius: 6px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.promo-code-box {
+  display: flex;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+
+.promo-input {
+  flex: 1;
+  background: var(--bg-ivory);
+  border: 1px solid var(--border-sand);
+  border-radius: var(--radius-sm);
+  padding: 0.48rem 0.75rem;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+}
+
+.promo-status-msg {
+  font-size: 0.76rem;
+  color: var(--sage);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.promo-status-msg.error {
+  color: var(--danger);
+}
+
+.promo-status-msg[hidden],
+.totals-row[hidden] {
+  display: none;
+}
+
+.discount-value {
+  color: var(--sage);
+  font-weight: 700;
+}
