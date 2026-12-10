@@ -386,6 +386,22 @@
     </div>
 
     <div id="cart-footer" class="drawer-footer">
+      <div class="promo-code-box">
+        <input
+          type="text"
+          id="promo-code-input"
+          class="promo-input"
+          placeholder="Codice sconto (es. BENVENUTO10)"
+          aria-label="Codice promozionale"
+        >
+        <button type="button" id="apply-promo-btn" class="btn-outline">Applica</button>
+      </div>
+      <p id="promo-status-msg" class="promo-status-msg" hidden></p>
+
+      <div class="totals-row" id="promo-discount-row" hidden>
+        <span>Sconto (<span id="active-promo-label">BENVENUTO10</span> -10%)</span>
+        <span id="cart-discount-amount" class="discount-value">-0,00 €</span>
+      </div>
       <div class="totals-row">
         <span>Subtotale</span>
         <span id="cart-subtotal">0,00 €</span>
