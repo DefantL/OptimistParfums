@@ -592,9 +592,12 @@ function renderCart() {
   if (dom.cartBadge) dom.cartBadge.textContent = totalItemsCount;
 
   const subtotal = appState.cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
-  const hasFreeShipping = subtotal >= SHIPPING_FREE_LIMIT;
+  const discountAmount = Math.round(subtotal * appState.promoDiscountRate * 100) / 100;
+  const discountedSubtotal = Math.max(0, subtotal - discountAmount);
+
+  const hasFreeShipping = discountedSubtotal >= SHIPPING_FREE_LIMIT;
   const shippingCost = subtotal === 0 ? 0 : hasFreeShipping ? 0 : SHIPPING_STD_COST;
-  const finalTotal = subtotal + shippingCost;
+  const finalTotal = discountedSubtotal + shippingCost;
 
   const progressPercent = Math.min((subtotal / SHIPPING_FREE_LIMIT) * 100, 100);
   if (dom.shippingProgressBar) dom.shippingProgressBar.style.width = `${progressPercent}%`;
@@ -661,6 +664,15 @@ function renderCart() {
     })
     .join("");
 
+  if (dom.promoDiscountRow && dom.cartDiscountAmount) {
+    if (discountAmount > 0) {
+      dom.promoDiscountRow.hidden = false;
+      if (dom.activePromoLabel) dom.activePromoLabel.textContent = appState.activePromoCode;
+      dom.cartDiscountAmount.textContent = `-${formatPrice(discountAmount)}`;
+    } else {
+      dom.promoDiscountRow.hidden = true;
+    }
+  }
   if (dom.cartSubtotalEl) dom.cartSubtotalEl.textContent = formatPrice(subtotal);
   if (dom.cartShippingEl) dom.cartShippingEl.textContent = hasFreeShipping ? "Gratuita" : formatPrice(shippingCost);
   if (dom.cartTotalEl) dom.cartTotalEl.textContent = formatPrice(finalTotal);
