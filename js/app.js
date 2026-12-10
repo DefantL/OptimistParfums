@@ -1088,6 +1088,128 @@ function initExtraEvents() {
   });
 }
 
+// 4.6 Newsletter & Codice Sconto BENVENUTO10
+function applyPromoCode(rawCode) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  if (!dom.promoStatusMsg) return;
+
+  dom.promoStatusMsg.hidden = false;
+  if (code === "BENVENUTO10") {
+    appState.promoDiscountRate = 0.10;
+    appState.activePromoCode = "BENVENUTO10";
+    dom.promoStatusMsg.textContent = "✦ Codice BENVENUTO10 applicato (-10%)!";
+    dom.promoStatusMsg.classList.remove("error");
+    renderCart();
+  } else if (code === "") {
+    appState.promoDiscountRate = 0;
+    appState.activePromoCode = "";
+    dom.promoStatusMsg.hidden = true;
+    renderCart();
+  } else {
+    appState.promoDiscountRate = 0;
+    appState.activePromoCode = "";
+    dom.promoStatusMsg.textContent = "Codice non valido. Usa BENVENUTO10.";
+    dom.promoStatusMsg.classList.add("error");
+    renderCart();
+  }
+}
+
+function initNewsletterAndPromoEvents() {
+  dom.newsletterForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const email = dom.newsletterEmail?.value.trim() || "";
+
+    if (!isValidEmail(email)) {
+      showToast("Inserisci un indirizzo email valido per iscriverti.");
+      return;
+    }
+
+    localStorage.setItem("optimist_newsletter_subscribed", email);
+    if (dom.newsletterFeedback) dom.newsletterFeedback.hidden = false;
+    if (dom.promoCodeInput) dom.promoCodeInput.value = "BENVENUTO10";
+    applyPromoCode("BENVENUTO10");
+    showToast("✦ Iscrizione completata! Codice BENVENUTO10 attivo (-10%).");
+    dom.newsletterForm.reset();
+  });
+
+  dom.copyPromoCode?.addEventListener("click", () => {
+    navigator.clipboard?.writeText("BENVENUTO10");
+    showToast("Codice BENVENUTO10 copiato!");
+  });
+
+  dom.applyPromoBtn?.addEventListener("click", () => {
+    applyPromoCode(dom.promoCodeInput?.value);
+  });
+
+  dom.promoCodeInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      applyPromoCode(dom.promoCodeInput.value);
+    }
+  });
+}
+
+// 4.6 Newsletter & Codice Sconto BENVENUTO10
+function applyPromoCode(rawCode) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  if (!dom.promoStatusMsg) return;
+
+  dom.promoStatusMsg.hidden = false;
+  if (code === "BENVENUTO10") {
+    appState.promoDiscountRate = 0.10;
+    appState.activePromoCode = "BENVENUTO10";
+    dom.promoStatusMsg.textContent = "✦ Codice BENVENUTO10 applicato (-10%)!";
+    dom.promoStatusMsg.classList.remove("error");
+    renderCart();
+  } else if (code === "") {
+    appState.promoDiscountRate = 0;
+    appState.activePromoCode = "";
+    dom.promoStatusMsg.hidden = true;
+    renderCart();
+  } else {
+    appState.promoDiscountRate = 0;
+    appState.activePromoCode = "";
+    dom.promoStatusMsg.textContent = "Codice non valido. Usa BENVENUTO10.";
+    dom.promoStatusMsg.classList.add("error");
+    renderCart();
+  }
+}
+
+function initNewsletterAndPromoEvents() {
+  dom.newsletterForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const email = dom.newsletterEmail?.value.trim() || "";
+
+    if (!isValidEmail(email)) {
+      showToast("Inserisci un indirizzo email valido per iscriverti.");
+      return;
+    }
+
+    localStorage.setItem("optimist_newsletter_subscribed", email);
+    if (dom.newsletterFeedback) dom.newsletterFeedback.hidden = false;
+    if (dom.promoCodeInput) dom.promoCodeInput.value = "BENVENUTO10";
+    applyPromoCode("BENVENUTO10");
+    showToast("✦ Iscrizione completata! Codice BENVENUTO10 attivo (-10%).");
+    dom.newsletterForm.reset();
+  });
+
+  dom.copyPromoCode?.addEventListener("click", () => {
+    navigator.clipboard?.writeText("BENVENUTO10");
+    showToast("Codice BENVENUTO10 copiato!");
+  });
+
+  dom.applyPromoBtn?.addEventListener("click", () => {
+    applyPromoCode(dom.promoCodeInput?.value);
+  });
+
+  dom.promoCodeInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      applyPromoCode(dom.promoCodeInput.value);
+    }
+  });
+}
+
 // ==========================================
 // INIZIALIZZAZIONE APPLICAZIONE
 // ==========================================
@@ -1109,6 +1231,7 @@ function initApp() {
   renderTopMarquee();
   mountMariahTheOptimistWidget();
   initExtraEvents();
+  initNewsletterAndPromoEvents();
 }
 
 initApp();
