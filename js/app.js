@@ -7,6 +7,7 @@
 // ==========================================
 // 1. CATALOGO, RICERCA E FILTRI (Area Vlad)
 // ==========================================
+const TOAST_DURATION_MS = 2400;
 const appState = {
   activeCategory: "Tutte",
   searchQuery: "",
@@ -768,7 +769,7 @@ function showToast(text) {
   if (appState.toastTimeoutId) clearTimeout(appState.toastTimeoutId);
   appState.toastTimeoutId = setTimeout(() => {
     dom.toastNotification.hidden = true;
-  }, 2400);
+  }, TOAST_DURATION_MS);
 }
 
 function triggerPerfumeSprayAnimation() {
