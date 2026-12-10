@@ -29,7 +29,10 @@ Il progetto è sviluppato interamente in tecnologia **Vanilla Web** (nessun fram
 
 ---
 
-## 3. Istruzioni per l'Avvio in Locale
-1. Clonare il repository:
+## Avvio in Locale
+Per provare il sito sul proprio computer bastano pochi passaggi:
+
+1. **Scaricare il repository** dal terminale (o tramite GitHub Desktop):
    ```bash
-   git clone [https://github.com/](https://github.com/)<vostro-username>/optimist-parfumes.git
+   git clone [https://github.com/DefantL/OptimistParfums.git](https://github.com/DefantL/OptimistParfums.git)
+   cd OptimistParfums
