@@ -185,6 +185,7 @@ function renderCatalog() {
       </div>
     `;
     return;
+    
   }
 
   dom.productsGrid.innerHTML = perfumesToShow
@@ -237,6 +238,9 @@ function renderCatalog() {
       `;
     })
     .join("");
+    const limitedBanner = document.getElementById("limited-collab-banner");
+  if (limitedBanner) {
+    limitedBanner.hidden = appState.activeCategory !== "Edizioni Limitate";
 }
 
 function initCatalogEvents() {

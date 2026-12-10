@@ -182,6 +182,40 @@ const perfumesCatalog = [
     intensita: "5/5 — Misteriosa e avvolgente",
     ricaricabile: false
   }
+  {
+    id: "opt-10",
+    nome: "Eclissi di Mirra",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Notte ambrata, mirra & spezie scure",
+    immagineFlacone: `${IMG_BASE_PATH}image_53457c.png`,
+    immaginePaesaggio: `${IMG_BASE_PATH}image_53457c.png`,
+    coloreAccento: "#6E2330",
+    prezzoBase: 95.00,
+    disponibilita: 5,
+    descrizione: "Raccolto limitato con mirra profonda, arancia sanguigna, cannella e legno scuro.",
+    noteTesta: "Zafferano, Arancia Rossa",
+    noteCuore: "Rosa Damascena, Mirra",
+    noteFondo: "Cacao Crudo, Legno Scuro",
+    intensita: "5/5 — Misteriosa e avvolgente",
+    ricaricabile: false
+  },
+  {
+    id: "opt-11",
+    nome: "Zhilla",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — Due sguardi, un'essenza",
+    immagineFlacone: `${IMG_BASE_PATH}image.png`,
+    immaginePaesaggio: `${IMG_BASE_PATH}image.png`,
+    coloreAccento: "#581823",
+    prezzoBase: 94.00,
+    disponibilita: 10,
+    descrizione: "Edizione limitata nata dalla collaborazione speciale Zhilla: un intreccio magnetico di fico nero, spezie calde e legni avvolgenti.",
+    noteTesta: "Bergamotto Scuro, Pepe Rosa",
+    noteCuore: "Fico Selvatico, Iris",
+    noteFondo: "Sandalo Cremoso, Ambra Botanica",
+    intensita: "4/5 — Magnetica e condivisa",
+    ricaricabile: false
+  }
 ];
 
 const companyProcessSteps = Object.freeze([
