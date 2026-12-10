@@ -184,7 +184,7 @@ const perfumesCatalog = [
   }
 ];
 
-const companyProcessSteps = [
+const companyProcessSteps = Object.freeze([
   {
     step: "01",
     title: "Alcol Biologico da Grano Italiano",
