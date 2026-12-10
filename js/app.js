@@ -194,6 +194,11 @@ function renderCatalog() {
         ? `<span class="tag-chip tag-refill">♻ Refill</span>`
         : `<span class="tag-chip">Ed. Limitata</span>`;
 
+      const isLowStock = Number(perfume.disponibilita) <= 10;
+      const urgencyBadge = isLowStock
+        ? `<span class="stock-urgency-badge">Solo ${Number(perfume.disponibilita)} flaconi rimasti</span>`
+        : "";
+
       return `
         <article
           class="product-card"
@@ -209,6 +214,7 @@ function renderCatalog() {
             </div>
             <div class="card-artwork-frame">
               ${renderRealisticBottleScene(perfume)}
+              ${urgencyBadge}
             </div>
           </div>
 
@@ -340,6 +346,14 @@ window.openProductModal = function (idOrPerfume) {
   if (dom.modalDesc) dom.modalDesc.textContent = perfume.descrizione;
   if (dom.modalCategoryBadge) dom.modalCategoryBadge.textContent = perfume.categoria;
   if (dom.modalIntensity) dom.modalIntensity.textContent = perfume.intensita;
+  if (dom.modalStockBadge) {
+     if (Number(perfume.disponibilita) <= 10) {
+        dom.modalStockBadge.textContent = `Solo ${Number(perfume.disponibilita)} flaconi rimasti`;
+        dom.modalStockBadge.hidden = false;
+     } else {
+        dom.modalStockBadge.hidden = true;
+     }
+  }
 
   if (dom.modalArtworkBox) dom.modalArtworkBox.innerHTML = renderRealisticBottleScene(perfume);
   if (dom.modalLandscapeBg) {
