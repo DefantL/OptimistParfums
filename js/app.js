@@ -756,6 +756,10 @@ function initCartEvents() {
 }
 
 
+// Qui gestiamo tutte le funzioni extra del catalogo e dell'interfaccia:
+// notifiche toast con animazione dello spruzzo, carosello scorrevole in alto,
+// cambio schermata tra catalogo e "Come lavoriamo", widget consigliera MariahTheOptimist
+// e ascoltatori eventi generali (click sui bottoni principali e chiusura con tasto ESC).
 // ==========================================
 // 4. Extra, opzioni aggiuntive (Area Comune)
 // ==========================================
@@ -769,7 +773,7 @@ function showToast(text) {
   if (appState.toastTimeoutId) clearTimeout(appState.toastTimeoutId);
   appState.toastTimeoutId = setTimeout(() => {
     dom.toastNotification.hidden = true;
-  }, TOAST_DURATION_MS);
+  }, 2400);
 }
 
 function triggerPerfumeSprayAnimation() {
@@ -1078,5 +1082,3 @@ function initApp() {
 }
 
 initApp();
-
-
