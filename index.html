@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Optimist Parfums: profumeria botanica, vegana e ricaricabile in alcol biologico da grano italiano.">
   <meta name="theme-color" content="#581823">
-  <title>Optimist Parfums — Scent the future, naturally</title>
+  <title>OptimistParfums — Optimists by nature, sustainable by choice.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -48,7 +48,7 @@
     <div class="container hero-grid">
       <div class="hero-content">
         <p class="hero-kicker">PROFUMERIA ECOLOGICA &amp; CRUELTY-FREE</p>
-        <h1 class="hero-title">Scent the future, <em>naturally.</em></h1>
+        <h1 class="hero-title">Optimists by nature, <em>sustainable by choice.</em></h1>
         <p class="hero-description">
           Estratti botanici puri in alcol biologico da grano italiano. Flaconi sagomati a tema,
           circondati da materie prime naturali e ricaricabili con il sistema Refill (-15%).
@@ -183,10 +183,38 @@
     <span id="toast-message">Fragranza aggiunta al carrello</span>
   </div>
 
+  <!-- SEZIONE NEWSLETTER & CODICE BENVENUTO10 -->
+  <section class="newsletter-section" aria-label="Iscrizione Newsletter">
+    <div class="container newsletter-box">
+      <div class="newsletter-text">
+        <span class="editorial-pill">CLUB BOTANICO OPTIMIST</span>
+        <h2>Iscriviti e ricevi il <em>10% di sconto</em></h2>
+        <p>Entra nella community ecologica di Optimist Parfums e sblocca subito il codice sconto sul tuo primo ordine.</p>
+      </div>
+
+      <form id="newsletter-form" class="newsletter-form" novalidate>
+        <input
+          type="email"
+          id="newsletter-email"
+          class="control-input"
+          placeholder="Inserisci la tua email..."
+          aria-label="Email per la newsletter"
+          required
+        >
+        <button type="submit" class="btn-primary">Iscriviti (-10%)</button>
+      </form>
+
+      <div id="newsletter-feedback" class="newsletter-feedback" hidden>
+        <span>✦ Iscrizione confermata! Usa questo codice nel carrello:</span>
+        <strong class="promo-code-badge" id="copy-promo-code" title="Clicca per copiare">BENVENUTO10</strong>
+      </div>
+    </div>
+  </section>
+
   <!-- FOOTER BORDEAUX -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p><strong>Optimist Parfums</strong> — Scent the future, naturally</p>
+      <p><strong>OptimistParfums</strong> — Optimists by nature, sustainable by choice.</p>
       <p class="footer-note">Alcol biologico da grano italiano • 100% Vegano &amp; Cruelty-Free • Flaconi Refill</p>
     </div>
   </footer>
@@ -358,6 +386,22 @@
     </div>
 
     <div id="cart-footer" class="drawer-footer">
+      <div class="promo-code-box">
+        <input
+          type="text"
+          id="promo-code-input"
+          class="promo-input"
+          placeholder="Codice sconto (es. BENVENUTO10)"
+          aria-label="Codice promozionale"
+        >
+        <button type="button" id="apply-promo-btn" class="btn-outline">Applica</button>
+      </div>
+      <p id="promo-status-msg" class="promo-status-msg" hidden></p>
+
+      <div class="totals-row" id="promo-discount-row" hidden>
+        <span>Sconto (<span id="active-promo-label">BENVENUTO10</span> -10%)</span>
+        <span id="cart-discount-amount" class="discount-value">-0,00 €</span>
+      </div>
       <div class="totals-row">
         <span>Subtotale</span>
         <span id="cart-subtotal">0,00 €</span>

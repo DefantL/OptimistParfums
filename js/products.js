@@ -205,7 +205,7 @@ const companyProcessSteps = Object.freeze([
     title: "Produzione Misurata & Spedizione Pulita",
     description: "Lavoriamo in lotti controllati con astucci in carta riciclata e spedizione gratuita per ordini superiori a 50 €."
   }
-];
+]);
 
 /* ==========================================================================
    MOTORE DI RACCOMANDAZIONE PER MariahTheOptimist
