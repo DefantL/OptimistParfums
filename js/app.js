@@ -47,6 +47,7 @@ const dom = {
   modalArtworkBox: document.getElementById("modal-artwork-box"),
   modalCategoryBadge: document.getElementById("modal-category-badge"),
   modalRefillBadge: document.getElementById("modal-refill-badge"),
+  modalStockBadge: document.getElementById("modal-stock-badge"),
   modalLandscapeLabel: document.getElementById("modal-landscape-label"),
   modalTitle: document.getElementById("modal-title"),
   modalDesc: document.getElementById("modal-desc"),
