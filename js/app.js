@@ -653,7 +653,9 @@ function renderCart() {
     dom.cartFooter.hidden = false;
   }
 }
-
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim());
+}
 function validateCheckoutForm() {
   let isValid = true;
 
@@ -674,8 +676,7 @@ function validateCheckoutForm() {
     isValid = false;
   }
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailInput || !emailRegex.test(emailInput.value.trim())) {
+  if (!emailInput || !isValidEmail(emailInput.value)) {
     document.getElementById("err-email").textContent = "Inserisci un indirizzo email valido.";
     isValid = false;
   }
