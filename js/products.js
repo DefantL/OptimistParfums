@@ -210,6 +210,7 @@ const companyProcessSteps = Object.freeze([
 /* ==========================================================================
    MOTORE DI RACCOMANDAZIONE PER MariahTheOptimist
    ========================================================================== */
+const MAX_MARIAH_RECOMMENDATIONS = 3;
 /** Calcola e restituisce i 3 profumi più affini alle preferenze selezionate su MariahTheOptimist */
 function getRecommendedPerfumes({ mood, noteFamily, intensityLevel, preferRefill }) {
   const scored = perfumesCatalog.map((perfume) => {
@@ -249,6 +250,6 @@ function getRecommendedPerfumes({ mood, noteFamily, intensityLevel, preferRefill
 
   return scored
     .sort((a, b) => b.score - a.score || a.perfume.prezzoBase - b.perfume.prezzoBase)
-    .slice(0, 3)
+    .slice(0, MAX_MARIAH_RECOMMENDATIONS)
     .map((entry) => entry.perfume);
 }
