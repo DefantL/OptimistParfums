@@ -1914,6 +1914,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   gap: 0.9rem;
 }
 
+.mariah-intro-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
 .mariah-intro-msg {
   background: var(--bg-sand);
   border-radius: 14px;
@@ -1921,6 +1927,46 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   font-size: 0.84rem;
   color: var(--espresso);
   border-left: 3px solid var(--cinnamon);
+}
+
+.mariah-surprise-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--burgundy), var(--cinnamon));
+  color: var(--bg-ivory);
+  border: none;
+  border-radius: 999px;
+  padding: 0.55rem 0.95rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mariah-surprise-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(88, 24, 35, 0.24);
+}
+
+.mariah-surprise-result {
+  background: var(--bg-sand-soft);
+  border: 1px solid var(--cinnamon);
+  border-radius: 14px;
+  padding: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  animation: modalAppear 0.25s ease;
+}
+
+.mariah-surprise-result[hidden] {
+  display: none;
+}
+
+.mariah-surprise-quote {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--burgundy);
+  line-height: 1.38;
 }
 
 .mariah-step-group {
