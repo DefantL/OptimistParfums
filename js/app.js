@@ -25,9 +25,11 @@ const appState = {
   mariah: {
     isOpen: false,
     mood: "giorno-fresco",
+    occasion: "per-me",
     noteFamily: "",
     intensityLevel: 3,
-    preferRefill: false
+    preferRefill: false,
+    lastSurpriseId: null
   }
 };
 
@@ -881,12 +883,28 @@ function mountMariahTheOptimistWidget() {
       </div>
 
       <div class="mariah-panel-body">
-        <p class="mariah-intro-msg">
-          Ciao! Sono <strong>MariahTheOptimist</strong>. Dimmi che atmosfera cerchi e ti scelgo i 3 profumi più adatti a te!
-        </p>
+        <div class="mariah-intro-box">
+          <p class="mariah-intro-msg">
+            Ciao! Sono <strong>MariahTheOptimist</strong>. Filtra per occasione o premi <strong>Sorprendimi</strong>!
+          </p>
+          <button type="button" id="mariah-surprise-btn" class="mariah-surprise-btn">
+            ✨ Sorprendimi — Scegli tu per me
+          </button>
+          <div id="mariah-surprise-result" class="mariah-surprise-result" hidden></div>
+        </div>
 
         <div class="mariah-step-group">
-          <span class="mariah-step-label">1. Momento / Mood</span>
+          <span class="mariah-step-label">1. Occasione</span>
+          <div class="mariah-chip-row" id="mariah-occasion-group">
+            <button type="button" class="mariah-choice-btn active" data-occasion="per-me">Per me</button>
+            <button type="button" class="mariah-choice-btn" data-occasion="regalo">🎁 Regalo per qualcuno</button>
+            <button type="button" class="mariah-choice-btn" data-occasion="quotidiano">Quotidiano</button>
+            <button type="button" class="mariah-choice-btn" data-occasion="serata-speciale">Serata speciale</button>
+          </div>
+        </div>
+
+        <div class="mariah-step-group">
+          <span class="mariah-step-label">2. Momento / Mood</span>
           <div class="mariah-chip-row" id="mariah-mood-group">
             <button type="button" class="mariah-choice-btn active" data-mood="giorno-fresco">Giorno &amp; Fresco</button>
             <button type="button" class="mariah-choice-btn" data-mood="sera-calda">Sera &amp; Speziato</button>
@@ -895,7 +913,7 @@ function mountMariahTheOptimistWidget() {
         </div>
 
         <div class="mariah-step-group">
-          <span class="mariah-step-label">2. Famiglia o nota preferita</span>
+          <span class="mariah-step-label">3. Famiglia olfattiva</span>
           <div class="mariah-chip-row" id="mariah-note-group">
             <button type="button" class="mariah-choice-btn active" data-note="">Qualsiasi</button>
             <button type="button" class="mariah-choice-btn" data-note="Agrumati">Agrumi</button>
@@ -906,7 +924,7 @@ function mountMariahTheOptimistWidget() {
         </div>
 
         <div class="mariah-step-group">
-          <span class="mariah-step-label">3. Intensità desiderata</span>
+          <span class="mariah-step-label">4. Intensità desiderata</span>
           <div class="mariah-chip-row" id="mariah-intensity-group">
             <button type="button" class="mariah-choice-btn" data-intensity="2">Leggera (2/5)</button>
             <button type="button" class="mariah-choice-btn active" data-intensity="3">Media (3/5)</button>
@@ -944,6 +962,8 @@ function mountMariahTheOptimistWidget() {
   const closeBtn = document.getElementById("mariah-close-btn");
   const recList = document.getElementById("mariah-recommendations-list");
   const refillCheckbox = document.getElementById("mariah-refill-checkbox");
+  const surpriseBtn = document.getElementById("mariah-surprise-btn");
+  const surpriseResultBox = document.getElementById("mariah-surprise-result");
 
   function renderMariahRecommendations() {
     if (!recList || typeof getRecommendedPerfumes !== "function") return;
@@ -979,6 +999,37 @@ function mountMariahTheOptimistWidget() {
   bubbleBtn?.addEventListener("click", () => toggleMariahDialog(true));
   closeBtn?.addEventListener("click", () => toggleMariahDialog(false));
 
+  surpriseBtn?.addEventListener("click", () => {
+    if (!surpriseResultBox || typeof getSurprisePerfume !== "function") return;
+    const { perfume, message } = getSurprisePerfume(appState.mariah.lastSurpriseId);
+    appState.mariah.lastSurpriseId = perfume.id;
+
+    surpriseResultBox.hidden = false;
+    surpriseResultBox.innerHTML = `
+      <p class="mariah-surprise-quote">“${escapeHtml(message)}”</p>
+      <div class="mariah-rec-card">
+        <img src="${escapeHtml(perfume.immagineFlacone)}" alt="${escapeHtml(perfume.nome)}" class="mariah-rec-img">
+        <div class="mariah-rec-info">
+          <div class="mariah-rec-title">${escapeHtml(perfume.nome)}</div>
+          <div class="mariah-rec-sub">${escapeHtml(perfume.paesaggio)} • ${formatPrice(perfume.prezzoBase)}</div>
+          <div class="mariah-rec-actions">
+            <button type="button" class="mariah-mini-btn open" data-mariah-open="${escapeHtml(perfume.id)}">Scopri</button>
+            <button type="button" class="mariah-mini-btn buy" data-mariah-buy="${escapeHtml(perfume.id)}">Acquista</button>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById("mariah-occasion-group")?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".mariah-choice-btn");
+    if (!btn) return;
+    appState.mariah.occasion = btn.dataset.occasion;
+    document.querySelectorAll("#mariah-occasion-group .mariah-choice-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderMariahRecommendations();
+  });
+
   document.getElementById("mariah-mood-group")?.addEventListener("click", (e) => {
     const btn = e.target.closest(".mariah-choice-btn");
     if (!btn) return;
@@ -1011,7 +1062,7 @@ function mountMariahTheOptimistWidget() {
     renderMariahRecommendations();
   });
 
-  recList?.addEventListener("click", (e) => {
+  panel?.addEventListener("click", (e) => {
     const openId = e.target.closest("[data-mariah-open]")?.dataset.mariahOpen;
     if (openId) {
       toggleMariahDialog(false);
