@@ -310,25 +310,25 @@
       <form id="checkout-form" class="checkout-form" novalidate>
         <div class="form-group">
           <label for="cust-name">Nome e Cognome *</label>
-          <input type="text" id="cust-name" placeholder="Es. Giulia Rossi" required>
+          <input type="text" id="cust-name" placeholder="Es. Giulia Rossi" autocomplete="name" required>
           <small class="error-msg" id="err-name"></small>
         </div>
 
         <div class="form-group">
           <label for="cust-email">Email *</label>
-          <input type="email" id="cust-email" placeholder="giulia@esempio.it" required>
+          <input type="email" id="cust-email" placeholder="giulia@esempio.it" autocomplete="email" required>
           <small class="error-msg" id="err-email"></small>
         </div>
 
         <div class="form-row">
           <div class="form-group flex-2">
             <label for="cust-address">Indirizzo *</label>
-            <input type="text" id="cust-address" placeholder="Via dei Tigli 14, Milano" required>
+            <input type="text" id="cust-address" placeholder="Via dei Tigli 14, Milano" autocomplete="street-address" required>
             <small class="error-msg" id="err-address"></small>
           </div>
           <div class="form-group flex-1">
             <label for="cust-cap">CAP *</label>
-            <input type="text" id="cust-cap" maxlength="5" placeholder="20121" required>
+            <input type="text" id="cust-cap" maxlength="5" placeholder="20121" autocomplete="postal-code" inputmode="numeric" required>
             <small class="error-msg" id="err-cap"></small>
           </div>
         </div>
