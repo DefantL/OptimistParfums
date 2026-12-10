@@ -2142,3 +2142,40 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   letter-spacing: 0.08em;
   cursor: pointer;
 }
+
+.promo-code-box {
+  display: flex;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+
+.promo-input {
+  flex: 1;
+  background: var(--bg-ivory);
+  border: 1px solid var(--border-sand);
+  border-radius: var(--radius-sm);
+  padding: 0.48rem 0.75rem;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+}
+
+.promo-status-msg {
+  font-size: 0.76rem;
+  color: var(--sage);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.promo-status-msg.error {
+  color: var(--danger);
+}
+
+.promo-status-msg[hidden],
+.totals-row[hidden] {
+  display: none;
+}
+
+.discount-value {
+  color: var(--sage);
+  font-weight: 700;
+}
