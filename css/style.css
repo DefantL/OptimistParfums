@@ -2052,15 +2052,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     height: 56px;
   }
 
-  .mariah-speech-bubble {
+.mariah-speech-bubble {
     max-width: 215px;
     padding: 0.55rem 0.75rem;
   }
-   @media print {
-     .ambient-mist,
-     .mariah-dock,
-     .toast-box {
-   display: none !important;
-     }
-   }
+}
+
+@media print {
+  .ambient-mist,
+  .mariah-dock,
+  .toast-box {
+    display: none !important;
+  }
 }
