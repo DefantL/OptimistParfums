@@ -55,6 +55,7 @@
         </p>
         <div class="hero-actions">
           <button type="button" id="hero-explore-btn" class="btn-primary">Scopri la fragranza</button>
+          <button type="button" id="open-discovery-hero-btn" class="btn-secondary">✦ Discovery Set (3×2 ml — 18 €)</button>
           <button type="button" id="hero-process-btn" class="btn-secondary">Come lavoriamo →</button>
         </div>
 
@@ -103,22 +104,28 @@
         <p>Bergamotto, arancia rossa, zagara e linfa di betulla catturati con distillazione rispettosa.</p>
       </article>
       <article class="editorial-box">
-        <span class="editorial-pill sage-pill">ECONOMIA CIRCOLARE</span>
-        <h3>Flaconi Ricaricabili</h3>
-        <p>Tieni il flacone in vetro e scegli la ricarica Refill con il 15% di sconto direttamente nel dettaglio.</p>
+        <span class="editorial-pill sage-pill">PROVA A CASA • BUONO 18 €</span>
+        <h3>Discovery Set Su Misura</h3>
+        <p>Scegli 3 campioncini da 2 ml a 18 € e ricevi un buono da 18 € sul tuo prossimo flacone da 50 o 100 ml.</p>
       </article>
     </div>
   </section>
 
   <!-- VISTA 1: CATALOGO FRAGRANZE -->
   <main id="catalogo-section" class="container main-catalog">
-    <section class="controls-bar" aria-label="Filtri catalogo">
-      <div id="category-filters" class="category-group" role="group" aria-label="Filtra per famiglia olfattiva">
-        <button type="button" class="filter-btn active" data-category="Tutte" aria-pressed="true">Tutte (10)</button>
-        <button type="button" class="filter-btn" data-category="Fioriti & Verdi">Fioriti &amp; Verdi</button>
-        <button type="button" class="filter-btn" data-category="Legnosi & Resinosi">Legnosi &amp; Resinosi</button>
-        <button type="button" class="filter-btn" data-category="Agrumati & Aromatici">Agrumati &amp; Aromatici</button>
-        <button type="button" class="filter-btn" data-category="Edizioni Limitate">Edizioni Limitate</button>
+   <section class="controls-bar" aria-label="Filtri catalogo">
+      <div class="controls-top-row">
+        <div id="category-filters" class="category-group" role="group" aria-label="Filtra per famiglia olfattiva">
+          <button type="button" class="filter-btn active" data-category="Tutte" aria-pressed="true">Tutte (10)</button>
+          <button type="button" class="filter-btn" data-category="Fioriti & Verdi">Fioriti &amp; Verdi</button>
+          <button type="button" class="filter-btn" data-category="Legnosi & Resinosi">Legnosi &amp; Resinosi</button>
+          <button type="button" class="filter-btn" data-category="Agrumati & Aromatici">Agrumati &amp; Aromatici</button>
+          <button type="button" class="filter-btn" data-category="Edizioni Limitate">Edizioni Limitate</button>
+        </div>
+
+        <button type="button" id="open-discovery-bar-btn" class="discovery-cta-pill">
+          ✦ Crea il tuo Discovery Set (3×2 ml a 18 €)
+        </button>
       </div>
 
       <div class="search-sort-group">
@@ -263,6 +270,42 @@
     </div>
   </div>
 
+  <!-- =========================================================
+       MODALE DISCOVERY SET PERSONALIZZABILE (3×2 ML A 18 €)
+       ========================================================= -->
+  <div id="discovery-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="discovery-modal-title">
+    <div class="modal-card discovery-modal-card">
+      <button type="button" id="close-discovery-btn" class="close-btn" aria-label="Chiudi Discovery Set">✕</button>
+
+      <div class="discovery-modal-content">
+        <div class="discovery-header">
+          <span class="landscape-tag">ESPERIENZA OLFATTIVA A CASA</span>
+          <h2 id="discovery-modal-title" class="modal-title">Crea il tuo Discovery Set</h2>
+          <p class="modal-desc">
+            Scegli <strong>3 campioncini da 2 ml</strong> per testarli sulla pelle. Il cofanetto costa
+            <strong>18,00 €</strong> e include un <strong>buono sconto da 18,00 €</strong> sul tuo prossimo flacone da 50 o 100 ml.
+          </p>
+        </div>
+
+        <div class="discovery-slots-bar">
+          <div class="discovery-slots-list" id="discovery-slots-list">
+            <!-- 3 slot popolati via JS -->
+          </div>
+          <div class="discovery-action-box">
+            <span id="discovery-counter-label" class="discovery-counter-label">Selezionati: 0 / 3</span>
+            <button type="button" id="add-discovery-to-cart-btn" class="btn-primary" disabled>
+              Aggiungi Cofanetto — 18,00 €
+            </button>
+          </div>
+        </div>
+
+        <div id="discovery-perfumes-grid" class="discovery-perfumes-grid">
+          <!-- Griglia selezione fragranze popolata via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+  
   <!-- =========================================================
        DRAWER CARRELLO + ANIMAZIONE SPRUZZO + CHECKOUT
        ========================================================= -->
