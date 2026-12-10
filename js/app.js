@@ -132,6 +132,10 @@ function renderRealisticBottleScene(perfume) {
   `;
 }
 
+// Filtra il catalogo completo confrontando la categoria selezionata e il testo digitato
+// dall'utente con nome, paesaggio, descrizione e note olfattive di ciascuna fragranza.
+// Infine applica l'ordinamento richiesto (per prezzo crescente/decrescente o alfabetico)
+// restituendo l'array pronto per essere renderizzato in pagina.
 function getFilteredAndSortedPerfumes() {
   const catalog = getCatalog();
   const q = appState.searchQuery.trim().toLowerCase();
@@ -238,6 +242,10 @@ function renderCatalog() {
     .join("");
 }
 
+// Collega i listener per i pulsanti di categoria, la barra di ricerca testuale,
+// il selettore di ordinamento e il tasto di reset dei filtri.
+// Ogni interazione aggiorna lo stato globale (appState) e richiama renderCatalog()
+// per aggiornare istantaneamente la griglia dei prodotti mostrati.
 function initCatalogEvents() {
   dom.categoryFilters?.addEventListener("click", (event) => {
     const btn = event.target.closest(".filter-btn");
