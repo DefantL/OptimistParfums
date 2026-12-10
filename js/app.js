@@ -759,4 +759,323 @@ function initCartEvents() {
 // 4. Extra, opzioni aggiuntive (Area Comune)
 // ==========================================
 
+// 4.1 Notifiche Toast e Animazione Spruzzo
+function showToast(text) {
+  if (!dom.toastNotification || !dom.toastMessage) return;
+  dom.toastMessage.textContent = text;
+  dom.toastNotification.hidden = false;
+
+  if (appState.toastTimeoutId) clearTimeout(appState.toastTimeoutId);
+  appState.toastTimeoutId = setTimeout(() => {
+    dom.toastNotification.hidden = true;
+  }, 2400);
+}
+
+function triggerPerfumeSprayAnimation() {
+  if (!dom.perfumeSprayFx) return;
+  dom.perfumeSprayFx.classList.remove("spraying");
+  void dom.perfumeSprayFx.offsetWidth;
+  dom.perfumeSprayFx.classList.add("spraying");
+}
+
+// 4.2 Marquee Flaconi in Scorrimento (Hero)
+function renderTopMarquee() {
+  if (!dom.topPerfumesMarquee) return;
+  const catalog = getCatalog();
+  const doubledList = [...catalog, ...catalog];
+
+  dom.topPerfumesMarquee.innerHTML = doubledList
+    .map(
+      (perfume) => `
+        <div class="marquee-item" data-marquee-id="${escapeHtml(perfume.id)}">
+          <div class="marquee-bottle-box">
+            ${renderRealisticBottleScene(perfume)}
+          </div>
+          <div class="marquee-item-title">${escapeHtml(perfume.nome)}</div>
+          <div class="marquee-item-price">${formatPrice(perfume.prezzoBase)}</div>
+        </div>
+      `
+    )
+    .join("");
+}
+
+// 4.3 Navigazione Viste ("Fragranze" / "Come lavoriamo")
+function renderProcessSteps() {
+  if (!dom.processStepsGrid || typeof companyProcessSteps === "undefined") return;
+  dom.processStepsGrid.innerHTML = companyProcessSteps
+    .map(
+      (item) => `
+        <article class="process-card">
+          <span class="process-step-num">${escapeHtml(item.step)}</span>
+          <h3>${escapeHtml(item.title)}</h3>
+          <p>${escapeHtml(item.description)}</p>
+        </article>
+      `
+    )
+    .join("");
+}
+
+function switchMainView(view) {
+  const isProcessView = view === "process";
+
+  if (dom.catalogSection) dom.catalogSection.hidden = isProcessView;
+  if (dom.howWeWorkSection) dom.howWeWorkSection.hidden = !isProcessView;
+
+  dom.navCatalogBtn?.classList.toggle("active-nav", !isProcessView);
+  dom.navHowWeWorkBtn?.classList.toggle("active-nav", isProcessView);
+
+  if (isProcessView) {
+    renderProcessSteps();
+    dom.howWeWorkSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+// 4.4 Consigliera Virtuale MariahTheOptimist
+function setMariahVisibility(isVisible) {
+  const dock = document.getElementById("mariah-the-optimist-dock");
+  const panel = document.getElementById("mariah-dialog-panel");
+  if (!dock) return;
+
+  dock.hidden = !isVisible;
+  if (!isVisible) {
+    appState.mariah.isOpen = false;
+    if (panel) panel.hidden = true;
+  }
+}
+
+function mountMariahTheOptimistWidget() {
+  const avatarSrc = typeof MARIAH_AVATAR_IMG !== "undefined" ? MARIAH_AVATAR_IMG : "./assets/img/Gemini_Generated_Image_ge6d2wge6d2wge6d.jpeg";
+
+  const dock = document.createElement("div");
+  dock.className = "mariah-dock";
+  dock.id = "mariah-the-optimist-dock";
+  dock.innerHTML = `
+    <section id="mariah-dialog-panel" class="mariah-dialog-panel" hidden aria-label="Chat con MariahTheOptimist">
+      <div class="mariah-panel-header">
+        <div class="mariah-header-identity">
+          <img src="${escapeHtml(avatarSrc)}" alt="MariahTheOptimist" class="mariah-header-avatar">
+          <div>
+            <h3>MariahTheOptimist</h3>
+            <small>Consigliera botanica Optimist Parfums</small>
+          </div>
+        </div>
+        <button type="button" id="mariah-close-btn" class="mariah-close-btn" aria-label="Chiudi chat">✕</button>
+      </div>
+
+      <div class="mariah-panel-body">
+        <p class="mariah-intro-msg">
+          Ciao! Sono <strong>MariahTheOptimist</strong>. Dimmi che atmosfera cerchi e ti scelgo i 3 profumi più adatti a te!
+        </p>
+
+        <div class="mariah-step-group">
+          <span class="mariah-step-label">1. Momento / Mood</span>
+          <div class="mariah-chip-row" id="mariah-mood-group">
+            <button type="button" class="mariah-choice-btn active" data-mood="giorno-fresco">Giorno &amp; Fresco</button>
+            <button type="button" class="mariah-choice-btn" data-mood="sera-calda">Sera &amp; Speziato</button>
+            <button type="button" class="mariah-choice-btn" data-mood="natura-bosco">Bosco &amp; Natura</button>
+          </div>
+        </div>
+
+        <div class="mariah-step-group">
+          <span class="mariah-step-label">2. Famiglia o nota preferita</span>
+          <div class="mariah-chip-row" id="mariah-note-group">
+            <button type="button" class="mariah-choice-btn active" data-note="">Qualsiasi</button>
+            <button type="button" class="mariah-choice-btn" data-note="Agrumati">Agrumi</button>
+            <button type="button" class="mariah-choice-btn" data-note="Fioriti">Fioriti &amp; Verdi</button>
+            <button type="button" class="mariah-choice-btn" data-note="Legnosi">Legni &amp; Spezie</button>
+            <button type="button" class="mariah-choice-btn" data-note="Limit">Ed. Limitate</button>
+          </div>
+        </div>
+
+        <div class="mariah-step-group">
+          <span class="mariah-step-label">3. Intensità desiderata</span>
+          <div class="mariah-chip-row" id="mariah-intensity-group">
+            <button type="button" class="mariah-choice-btn" data-intensity="2">Leggera (2/5)</button>
+            <button type="button" class="mariah-choice-btn active" data-intensity="3">Media (3/5)</button>
+            <button type="button" class="mariah-choice-btn" data-intensity="5">Intensa (5/5)</button>
+          </div>
+        </div>
+
+        <label class="mariah-refill-toggle">
+          <input type="checkbox" id="mariah-refill-checkbox">
+          Preferisco flaconi ricaricabili Refill (-15%)
+        </label>
+
+        <div class="mariah-step-group">
+          <span class="mariah-step-label">I migliori per te</span>
+          <div id="mariah-recommendations-list" class="mariah-results-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="mariah-launcher-row">
+      <button type="button" id="mariah-bubble-btn" class="mariah-speech-bubble" aria-label="Chiedi consiglio a MariahTheOptimist">
+        <strong>MariahTheOptimist</strong>
+        <span>Non sai quale profumo scegliere? Ti do una mano io!!</span>
+      </button>
+      <button type="button" id="mariah-avatar-btn" class="mariah-avatar-btn" aria-label="Apri MariahTheOptimist">
+        <img src="${escapeHtml(avatarSrc)}" alt="MariahTheOptimist">
+      </button>
+    </div>
+  `;
+  document.body.appendChild(dock);
+
+  const panel = document.getElementById("mariah-dialog-panel");
+  const avatarBtn = document.getElementById("mariah-avatar-btn");
+  const bubbleBtn = document.getElementById("mariah-bubble-btn");
+  const closeBtn = document.getElementById("mariah-close-btn");
+  const recList = document.getElementById("mariah-recommendations-list");
+  const refillCheckbox = document.getElementById("mariah-refill-checkbox");
+
+  function renderMariahRecommendations() {
+    if (!recList || typeof getRecommendedPerfumes !== "function") return;
+    const topThree = getRecommendedPerfumes(appState.mariah);
+    recList.innerHTML = topThree
+      .map(
+        (p) => `
+          <div class="mariah-rec-card">
+            <img src="${escapeHtml(p.immagineFlacone)}" alt="${escapeHtml(p.nome)}" class="mariah-rec-img">
+            <div class="mariah-rec-info">
+              <div class="mariah-rec-title">${escapeHtml(p.nome)}</div>
+              <div class="mariah-rec-sub">${escapeHtml(p.categoria)} • ${formatPrice(p.prezzoBase)}</div>
+              <div class="mariah-rec-actions">
+                <button type="button" class="mariah-mini-btn open" data-mariah-open="${escapeHtml(p.id)}">Scopri</button>
+                <button type="button" class="mariah-mini-btn buy" data-mariah-buy="${escapeHtml(p.id)}">Acquista</button>
+              </div>
+            </div>
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  function toggleMariahDialog(forceOpen = null) {
+    appState.mariah.isOpen = forceOpen !== null ? forceOpen : !appState.mariah.isOpen;
+    if (panel) panel.hidden = !appState.mariah.isOpen;
+    if (appState.mariah.isOpen) {
+      renderMariahRecommendations();
+    }
+  }
+
+  avatarBtn?.addEventListener("click", () => toggleMariahDialog());
+  bubbleBtn?.addEventListener("click", () => toggleMariahDialog(true));
+  closeBtn?.addEventListener("click", () => toggleMariahDialog(false));
+
+  document.getElementById("mariah-mood-group")?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".mariah-choice-btn");
+    if (!btn) return;
+    appState.mariah.mood = btn.dataset.mood;
+    document.querySelectorAll("#mariah-mood-group .mariah-choice-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderMariahRecommendations();
+  });
+
+  document.getElementById("mariah-note-group")?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".mariah-choice-btn");
+    if (!btn) return;
+    appState.mariah.noteFamily = btn.dataset.note;
+    document.querySelectorAll("#mariah-note-group .mariah-choice-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderMariahRecommendations();
+  });
+
+  document.getElementById("mariah-intensity-group")?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".mariah-choice-btn");
+    if (!btn) return;
+    appState.mariah.intensityLevel = Number(btn.dataset.intensity);
+    document.querySelectorAll("#mariah-intensity-group .mariah-choice-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderMariahRecommendations();
+  });
+
+  refillCheckbox?.addEventListener("change", (e) => {
+    appState.mariah.preferRefill = e.target.checked;
+    renderMariahRecommendations();
+  });
+
+  recList?.addEventListener("click", (e) => {
+    const openId = e.target.closest("[data-mariah-open]")?.dataset.mariahOpen;
+    if (openId) {
+      toggleMariahDialog(false);
+      window.openProductModal(openId);
+      return;
+    }
+
+    const buyId = e.target.closest("[data-mariah-buy]")?.dataset.mariahBuy;
+    if (buyId) {
+      window.addToCart(buyId, 50, "Flacone Standard", null, true);
+    }
+  });
+
+  renderMariahRecommendations();
+}
+
+// 4.5 Eventi Extra e Tasto ESC Globale
+function initExtraEvents() {
+  dom.topPerfumesMarquee?.addEventListener("click", (event) => {
+    const item = event.target.closest(".marquee-item");
+    if (item?.dataset.marqueeId) {
+      window.openProductModal(item.dataset.marqueeId);
+    }
+  });
+
+  dom.navCatalogBtn?.addEventListener("click", () => switchMainView("catalog"));
+  dom.navHowWeWorkBtn?.addEventListener("click", () => switchMainView("process"));
+  dom.heroProcessBtn?.addEventListener("click", () => switchMainView("process"));
+  dom.backToCatalogBtn?.addEventListener("click", () => switchMainView("catalog"));
+
+  dom.processGoCatalogBtn?.addEventListener("click", () => {
+    switchMainView("catalog");
+    dom.catalogSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  dom.heroExploreBtn?.addEventListener("click", () => {
+    switchMainView("catalog");
+    dom.catalogSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  dom.brandHomeLink?.addEventListener("click", (event) => {
+    event.preventDefault();
+    switchMainView("catalog");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      if (dom.productModal && !dom.productModal.hidden) closeProductModal();
+      if (dom.cartDrawer?.classList.contains("open")) closeCartDrawer();
+      if (appState.mariah.isOpen) {
+        appState.mariah.isOpen = false;
+        const panel = document.getElementById("mariah-dialog-panel");
+        if (panel) panel.hidden = true;
+      }
+    }
+  });
+}
+
+// ==========================================
+// INIZIALIZZAZIONE APPLICAZIONE
+// ==========================================
+function initApp() {
+  appState.cart = loadCartFromStorage();
+
+  // Area 1
+  renderCatalog();
+  initCatalogEvents();
+
+  // Area 2
+  initModalEvents();
+
+  // Area 3
+  renderCart();
+  initCartEvents();
+
+  // Area 4 (Extra)
+  renderTopMarquee();
+  mountMariahTheOptimistWidget();
+  initExtraEvents();
+}
+
+initApp();
+
 
