@@ -22,6 +22,9 @@ const appState = {
   cart: [],
   toastTimeoutId: null,
 
+  promoDiscountRate: 0,
+  activePromoCode: "",
+
   mariah: {
     isOpen: false,
     mood: "giorno-fresco",
@@ -100,7 +103,19 @@ const dom = {
   howWeWorkSection: document.getElementById("how-we-work-section"),
   processStepsGrid: document.getElementById("process-steps-grid"),
   toastNotification: document.getElementById("toast-notification"),
-  toastMessage: document.getElementById("toast-message")
+  toastMessage: document.getElementById("toast-message"),
+
+  // Area 5: Newsletter & Codice Promo
+  newsletterForm: document.getElementById("newsletter-form"),
+  newsletterEmail: document.getElementById("newsletter-email"),
+  newsletterFeedback: document.getElementById("newsletter-feedback"),
+  copyPromoCode: document.getElementById("copy-promo-code"),
+  promoCodeInput: document.getElementById("promo-code-input"),
+  applyPromoBtn: document.getElementById("apply-promo-btn"),
+  promoStatusMsg: document.getElementById("promo-status-msg"),
+  promoDiscountRow: document.getElementById("promo-discount-row"),
+  activePromoLabel: document.getElementById("active-promo-label"),
+  cartDiscountAmount: document.getElementById("cart-discount-amount")
 };
 
 function escapeHtml(value) {
