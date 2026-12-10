@@ -1050,6 +1050,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   border-radius: var(--radius-lg);
   box-shadow: 0 24px 60px rgba(38, 23, 21, 0.28);
   animation: modalAppear 0.35s ease;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cinnamon) var(--bg-sand);
 }
 
 @keyframes modalAppear {
