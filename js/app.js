@@ -1,13 +1,14 @@
 /* ==========================================================================
    OPTIMIST PARFUMS — js/app.js
-   Interazione UI, catalogo, modale piramide olfattiva, carrello e funzioni extra
+   Interazione UI, catalogo, modale piramide olfattiva, Discovery Set,
+   Gift Card, carrello e consigliera MariahTheOptimist
    Richiede: js/products.js caricato prima di questo file
    ========================================================================== */
 
 // ==========================================
-// 1. CATALOGO, RICERCA E FILTRI (Area Vlad)
+// 1. STATO APPLICAZIONE E RIFERIMENTI DOM
 // ==========================================
-const TOAST_DURATION_MS = 2400;
+const TOAST_DURATION_MS = 2600;
 const appState = {
   activeCategory: "Tutte",
   searchQuery: "",
@@ -18,6 +19,8 @@ const appState = {
   selectedMultiplier: 1,
   selectedBottleType: "Flacone Standard",
   selectedDiscount: 0,
+
+  discoverySelectedIds: [],
 
   cart: [],
   toastTimeoutId: null,
@@ -63,6 +66,16 @@ const dom = {
   refillOptionBtn: document.getElementById("refill-option-btn"),
   modalPrice: document.getElementById("modal-price"),
   modalAddBtn: document.getElementById("modal-add-btn"),
+
+  // Modale Discovery Set
+  discoveryModal: document.getElementById("discovery-modal"),
+  openDiscoveryHeroBtn: document.getElementById("open-discovery-hero-btn"),
+  openDiscoveryBarBtn: document.getElementById("open-discovery-bar-btn"),
+  closeDiscoveryBtn: document.getElementById("close-discovery-btn"),
+  discoverySlotsList: document.getElementById("discovery-slots-list"),
+  discoveryCounterLabel: document.getElementById("discovery-counter-label"),
+  addDiscoveryToCartBtn: document.getElementById("add-discovery-to-cart-btn"),
+  discoveryPerfumesGrid: document.getElementById("discovery-perfumes-grid"),
 
   // Area 3: Carrello & Checkout
   openCartBtn: document.getElementById("open-cart-btn"),
@@ -136,6 +149,9 @@ function renderRealisticBottleScene(perfume) {
   `;
 }
 
+// ==========================================
+// 2. CATALOGO, RICERCA, FILTRI & CARD SPECIALI
+// ==========================================
 function getFilteredAndSortedPerfumes() {
   const catalog = getCatalog();
   const q = appState.searchQuery.trim().toLowerCase();
@@ -170,14 +186,116 @@ function getFilteredAndSortedPerfumes() {
   return sorted;
 }
 
+function renderSpecialGridCards() {
+  const catalog = getCatalog();
+  const sampleImgs = [
+    catalog[0]?.immagineFlacone || "./assets/img/image_56ac8b.png",
+    catalog[1]?.immagineFlacone || "./assets/img/image_533a1b.png",
+    catalog[2]?.immagineFlacone || "./assets/img/image_533d40.png"
+  ];
+  const giftBgImg = catalog[6]?.immaginePaesaggio || "./assets/img/image_5344e5.png";
+
+  const discoveryCardHtml = `
+    <article
+      class="product-card special-grid-card"
+      data-special-action="open-discovery"
+      style="--card-accent: #4A5D4E; --landscape-url: url('${escapeHtml(sampleImgs[0])}');"
+    >
+      <div class="card-landscape-layer" aria-hidden="true"></div>
+
+      <div class="card-media">
+        <div class="card-top-tags">
+          <span class="tag-chip">Cofanetto Prova</span>
+          <span class="tag-chip tag-refill">✦ Buono 18 €</span>
+        </div>
+        <div class="card-artwork-frame special-collage-frame">
+          <img src="${escapeHtml(sampleImgs[0])}" alt="Campione 1">
+          <img src="${escapeHtml(sampleImgs[1])}" alt="Campione 2">
+          <img src="${escapeHtml(sampleImgs[2])}" alt="Campione 3">
+        </div>
+      </div>
+
+      <div class="card-body">
+        <p class="card-landscape-name">3 CAMPIONCINI DA 2 ML A SCELTA</p>
+        <h2 class="card-title">Discovery Set Su Misura</h2>
+        <p class="card-notes-preview">
+          <strong>Come funziona:</strong> Scegli 3 fragranze da testare a casa e ricevi un buono da 18 € sul prossimo flacone.
+        </p>
+        <p class="card-base-hint">Personalizzabile in 3 click • Spedizione eco</p>
+
+        <div class="card-footer">
+          <div class="card-price">
+            18,00 € <small>/ 3×2 ml</small>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn-quick-add" data-special-action="open-discovery">
+              Componi ora
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  `;
+
+  const giftCardHtml = `
+    <article
+      class="product-card special-grid-card"
+      data-special-action="add-giftcard"
+      style="--card-accent: #581823; --landscape-url: url('${escapeHtml(giftBgImg)}');"
+    >
+      <div class="card-landscape-layer" aria-hidden="true"></div>
+
+      <div class="card-media">
+        <div class="card-top-tags">
+          <span class="tag-chip">Idea Regalo</span>
+          <span class="tag-chip tag-refill">♻ Zero Sprechi</span>
+        </div>
+        <div class="card-artwork-frame gift-card-artwork">
+          <span class="gift-seal">✦</span>
+          <span class="gift-brand">OPTIMISTPARFUMS</span>
+          <strong class="gift-value">GIFT CARD 50 €</strong>
+          <small class="gift-motto">Optimists by nature, sustainable by choice.</small>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <p class="card-landscape-name">BUONO REGALO DIGITALE &amp; BOTANICO</p>
+        <h2 class="card-title">Gift Card Botanica</h2>
+        <p class="card-notes-preview">
+          <strong>Regalo perfetto:</strong> Lascia scegliere la fragranza preferita con un codice digitale valido su tutto il catalogo.
+        </p>
+        <p class="card-base-hint">Validità 12 mesi • Valida anche sui Refill</p>
+
+        <div class="card-footer">
+          <div class="card-price">
+            50,00 € <small>/ Buono</small>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn-quick-add" data-special-action="add-giftcard">
+              Regala ora
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  `;
+
+  return discoveryCardHtml + giftCardHtml;
+}
+
 function renderCatalog() {
   if (!dom.productsGrid) return;
 
   const catalog = getCatalog();
   const perfumesToShow = getFilteredAndSortedPerfumes();
+  const showSpecialExtras =
+    appState.activeCategory === "Tutte" &&
+    appState.searchQuery.trim() === "";
 
   if (dom.resultsCounter) {
-    dom.resultsCounter.textContent = `Visualizzate ${perfumesToShow.length} di ${catalog.length} fragranze botaniche`;
+    dom.resultsCounter.textContent = showSpecialExtras
+      ? `Visualizzate ${perfumesToShow.length} fragranze botaniche + Discovery Set & Gift Card`
+      : `Visualizzate ${perfumesToShow.length} di ${catalog.length} fragranze botaniche`;
   }
 
   if (perfumesToShow.length === 0) {
@@ -190,7 +308,7 @@ function renderCatalog() {
     return;
   }
 
-  dom.productsGrid.innerHTML = perfumesToShow
+  const perfumesHtml = perfumesToShow
     .map((perfume) => {
       const refillBadge = perfume.ricaricabile
         ? `<span class="tag-chip tag-refill">♻ Refill</span>`
@@ -246,6 +364,36 @@ function renderCatalog() {
       `;
     })
     .join("");
+
+  dom.productsGrid.innerHTML = showSpecialExtras
+    ? perfumesHtml + renderSpecialGridCards()
+    : perfumesHtml;
+}
+
+function addGiftCardToCart() {
+  const catalog = getCatalog();
+  const giftKey = "optimist-gift-card-50";
+  const existing = appState.cart.find((item) => item.key === giftKey);
+
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    appState.cart.push({
+      key: giftKey,
+      id: catalog[6]?.id || "opt-07",
+      nome: "Gift Card Botanica Optimist",
+      size: 50,
+      bottleType: "Buono Regalo Digitale (Valore 50,00 €)",
+      unitPrice: 50.00,
+      qty: 1,
+      isDiscoverySet: true
+    });
+  }
+
+  saveCartToStorage();
+  renderCart();
+  showToast("✦ Gift Card Botanica (50,00 €) aggiunta al carrello!");
+  openCartDrawer();
 }
 
 function initCatalogEvents() {
@@ -282,6 +430,15 @@ function initCatalogEvents() {
   });
 
   dom.productsGrid?.addEventListener("click", (event) => {
+    const specialTarget = event.target.closest("[data-special-action]");
+    if (specialTarget) {
+      event.stopPropagation();
+      const action = specialTarget.dataset.specialAction;
+      if (action === "open-discovery") openDiscoveryModal();
+      if (action === "add-giftcard") addGiftCardToCart();
+      return;
+    }
+
     const quickAddBtn = event.target.closest("button[data-action='quick-add']");
     if (quickAddBtn) {
       event.stopPropagation();
@@ -304,7 +461,7 @@ function initCatalogEvents() {
 }
 
 // ==========================================
-// 2. MODALE PIRAMIDE OLFATTIVA (Area Gabriele)
+// 3. MODALE PIRAMIDE OLFATTIVA
 // ==========================================
 function updateModalOptionButtons() {
   dom.sizeSelector?.querySelectorAll(".opt-btn").forEach((btn) => {
@@ -348,13 +505,14 @@ window.openProductModal = function (idOrPerfume) {
   if (dom.modalDesc) dom.modalDesc.textContent = perfume.descrizione;
   if (dom.modalCategoryBadge) dom.modalCategoryBadge.textContent = perfume.categoria;
   if (dom.modalIntensity) dom.modalIntensity.textContent = perfume.intensita;
+
   if (dom.modalStockBadge) {
-     if (Number(perfume.disponibilita) <= 10) {
-        dom.modalStockBadge.textContent = `Solo ${Number(perfume.disponibilita)} flaconi rimasti`;
-        dom.modalStockBadge.hidden = false;
-     } else {
-        dom.modalStockBadge.hidden = true;
-     }
+    if (Number(perfume.disponibilita) <= 10) {
+      dom.modalStockBadge.textContent = `Solo ${Number(perfume.disponibilita)} flaconi rimasti`;
+      dom.modalStockBadge.hidden = false;
+    } else {
+      dom.modalStockBadge.hidden = true;
+    }
   }
 
   if (dom.modalArtworkBox) dom.modalArtworkBox.innerHTML = renderRealisticBottleScene(perfume);
@@ -438,9 +596,159 @@ function initModalEvents() {
 }
 
 // ==========================================
-// 3. CARRELLO, LOCALSTORAGE E CHECKOUT (Area Ludovico)
+// 4. DISCOVERY SET PERSONALIZZABILE (3×2 ML A 18 €)
 // ==========================================
+function renderDiscoveryModal() {
+  const maxSlots = typeof DISCOVERY_SET_SLOTS !== "undefined" ? DISCOVERY_SET_SLOTS : 3;
+  const setPrice = typeof DISCOVERY_SET_PRICE !== "undefined" ? DISCOVERY_SET_PRICE : 18.00;
+  const catalog = getCatalog();
 
+  if (dom.discoverySlotsList) {
+    const slotsHtml = [];
+    for (let i = 0; i < maxSlots; i++) {
+      const selectedId = appState.discoverySelectedIds[i];
+      const perfume = catalog.find((p) => p.id === selectedId);
+      if (perfume) {
+        slotsHtml.push(`
+          <div class="discovery-slot filled">
+            <img src="${escapeHtml(perfume.immagineFlacone)}" alt="${escapeHtml(perfume.nome)}">
+            <div>
+              <small>Campione ${i + 1} (2 ml)</small>
+              <strong>${escapeHtml(perfume.nome)}</strong>
+            </div>
+            <button type="button" class="discovery-slot-remove" data-remove-slot="${i}" aria-label="Rimuovi ${escapeHtml(perfume.nome)}">✕</button>
+          </div>
+        `);
+      } else {
+        slotsHtml.push(`
+          <div class="discovery-slot empty">
+            <span class="slot-plus">+</span>
+            <div>
+              <small>Campione ${i + 1} (2 ml)</small>
+              <span>Scegli dal catalogo</span>
+            </div>
+          </div>
+        `);
+      }
+    }
+    dom.discoverySlotsList.innerHTML = slotsHtml.join("");
+  }
+
+  const count = appState.discoverySelectedIds.length;
+  if (dom.discoveryCounterLabel) {
+    dom.discoveryCounterLabel.textContent =
+      count === maxSlots
+        ? `✦ Cofanetto completo (${count}/${maxSlots}) — Buono 18 € incluso`
+        : `Selezionati: ${count} / ${maxSlots}`;
+  }
+
+  if (dom.addDiscoveryToCartBtn) {
+    dom.addDiscoveryToCartBtn.disabled = count !== maxSlots;
+    dom.addDiscoveryToCartBtn.textContent = `Aggiungi Cofanetto — ${formatPrice(setPrice)}`;
+  }
+
+  if (dom.discoveryPerfumesGrid) {
+    dom.discoveryPerfumesGrid.innerHTML = catalog
+      .map((perfume) => {
+        const selectedCount = appState.discoverySelectedIds.filter((id) => id === perfume.id).length;
+        const isFull = count >= maxSlots;
+        return `
+          <div class="discovery-pick-card ${selectedCount > 0 ? "is-selected" : ""}">
+            <img src="${escapeHtml(perfume.immagineFlacone)}" alt="${escapeHtml(perfume.nome)}" class="discovery-pick-img">
+            <div class="discovery-pick-info">
+              <span class="discovery-pick-cat">${escapeHtml(perfume.categoria)}</span>
+              <h4>${escapeHtml(perfume.nome)}</h4>
+              <p>${escapeHtml(perfume.noteTesta)}</p>
+            </div>
+            <button
+              type="button"
+              class="discovery-pick-btn"
+              data-pick-discovery="${escapeHtml(perfume.id)}"
+              ${isFull ? "disabled" : ""}
+            >
+              ${selectedCount > 0 ? `+ Aggiungi (${selectedCount})` : "+ Scegli"}
+            </button>
+          </div>
+        `;
+      })
+      .join("");
+  }
+}
+
+function openDiscoveryModal() {
+  if (!dom.discoveryModal) return;
+  renderDiscoveryModal();
+  dom.discoveryModal.hidden = false;
+}
+
+function closeDiscoveryModal() {
+  if (!dom.discoveryModal) return;
+  dom.discoveryModal.hidden = true;
+}
+
+function initDiscoveryEvents() {
+  dom.openDiscoveryHeroBtn?.addEventListener("click", openDiscoveryModal);
+  dom.openDiscoveryBarBtn?.addEventListener("click", openDiscoveryModal);
+  dom.closeDiscoveryBtn?.addEventListener("click", closeDiscoveryModal);
+
+  dom.discoveryModal?.addEventListener("click", (event) => {
+    if (event.target === dom.discoveryModal) closeDiscoveryModal();
+  });
+
+  dom.discoveryPerfumesGrid?.addEventListener("click", (event) => {
+    const pickBtn = event.target.closest("[data-pick-discovery]");
+    if (!pickBtn) return;
+    const maxSlots = typeof DISCOVERY_SET_SLOTS !== "undefined" ? DISCOVERY_SET_SLOTS : 3;
+    if (appState.discoverySelectedIds.length >= maxSlots) return;
+
+    appState.discoverySelectedIds.push(pickBtn.dataset.pickDiscovery);
+    renderDiscoveryModal();
+  });
+
+  dom.discoverySlotsList?.addEventListener("click", (event) => {
+    const removeBtn = event.target.closest("[data-remove-slot]");
+    if (!removeBtn) return;
+    const idx = Number(removeBtn.dataset.removeSlot);
+    appState.discoverySelectedIds.splice(idx, 1);
+    renderDiscoveryModal();
+  });
+
+  dom.addDiscoveryToCartBtn?.addEventListener("click", () => {
+    const maxSlots = typeof DISCOVERY_SET_SLOTS !== "undefined" ? DISCOVERY_SET_SLOTS : 3;
+    if (appState.discoverySelectedIds.length !== maxSlots) return;
+
+    const catalog = getCatalog();
+    const chosenNames = appState.discoverySelectedIds
+      .map((id) => catalog.find((p) => p.id === id)?.nome)
+      .filter(Boolean);
+
+    const firstPerfume = catalog.find((p) => p.id === appState.discoverySelectedIds[0]) || catalog[0];
+    const setPrice = typeof DISCOVERY_SET_PRICE !== "undefined" ? DISCOVERY_SET_PRICE : 18.00;
+    const customKey = `discovery-set-${appState.discoverySelectedIds.join("-")}`;
+
+    appState.cart.push({
+      key: `${customKey}-${Date.now()}`,
+      id: firstPerfume ? firstPerfume.id : "opt-01",
+      nome: "Discovery Set Personalizzato (3×2 ml)",
+      size: 6,
+      bottleType: `${chosenNames.join(", ")} • Buono 18 € incluso`,
+      unitPrice: setPrice,
+      qty: 1,
+      isDiscoverySet: true
+    });
+
+    appState.discoverySelectedIds = [];
+    saveCartToStorage();
+    renderCart();
+    closeDiscoveryModal();
+    showToast("✦ Discovery Set (3×2 ml + Buono 18 €) aggiunto al carrello!");
+    openCartDrawer();
+  });
+}
+
+// ==========================================
+// 5. CARRELLO, LOCALSTORAGE E CHECKOUT
+// ==========================================
 const CART_STORAGE_KEY = typeof STORAGE_KEY !== "undefined" ? STORAGE_KEY : "optimist_parfums_cart_v1";
 const SHIPPING_FREE_LIMIT = typeof FREE_SHIPPING_THRESHOLD !== "undefined" ? FREE_SHIPPING_THRESHOLD : 50;
 const SHIPPING_STD_COST = typeof STANDARD_SHIPPING_COST !== "undefined" ? STANDARD_SHIPPING_COST : 6;
@@ -466,7 +774,8 @@ function loadCartFromStorage() {
         size: Number(String(item.size).replace(/\D/g, "")) || 50,
         bottleType: String(item.bottleType || "Flacone Standard"),
         unitPrice: Number(item.unitPrice ?? item.price),
-        qty: Math.max(1, Number.parseInt(item.qty, 10) || 1)
+        qty: Math.max(1, Number.parseInt(item.qty, 10) || 1),
+        isDiscoverySet: Boolean(item.isDiscoverySet)
       }));
   } catch (error) {
     console.warn("Carrello salvato non valido. Reimpostato.", error);
@@ -496,7 +805,7 @@ function openCartDrawer() {
   dom.cartDrawer?.classList.add("open");
   dom.cartDrawer?.setAttribute("aria-hidden", "false");
   if (typeof triggerPerfumeSprayAnimation === "function") triggerPerfumeSprayAnimation();
-   dom.closeCartBtn?.focus();
+  dom.closeCartBtn?.focus();
 }
 
 function closeCartDrawer() {
@@ -544,7 +853,8 @@ window.addToCart = function (
       size: numericSize,
       bottleType: finalBottleType,
       unitPrice: finalUnitPrice,
-      qty: 1
+      qty: 1,
+      isDiscoverySet: false
     });
   }
 
@@ -622,7 +932,7 @@ function renderCart() {
       <div class="empty-state">
         <p>Il tuo carrello botanico è vuoto.</p>
         <p class="empty-state-hint">
-          Clicca su un flacone per aprirne la piramide olfattiva o premi Acquista.
+          Clicca su un flacone per aprirne la piramide olfattiva o crea il tuo Discovery Set.
         </p>
       </div>
     `;
@@ -635,6 +945,10 @@ function renderCart() {
     .map((item) => {
       const rowTotal = item.unitPrice * item.qty;
       const sourcePerfume = catalog.find((p) => String(p.id) === String(item.id)) || catalog[0];
+      const metaLabel = item.isDiscoverySet
+        ? escapeHtml(item.bottleType)
+        : `${item.size} ml • ${escapeHtml(item.bottleType)}`;
+
       return `
         <div class="cart-item">
           <div class="cart-item-artwork">
@@ -642,7 +956,7 @@ function renderCart() {
           </div>
           <div class="cart-item-info">
             <div class="cart-item-title">${escapeHtml(item.nome)}</div>
-            <div class="cart-item-meta">${item.size} ml • ${escapeHtml(item.bottleType)}</div>
+            <div class="cart-item-meta">${metaLabel}</div>
 
             <div class="cart-item-controls">
               <div class="qty-box">
@@ -671,9 +985,11 @@ function renderCart() {
     dom.cartFooter.hidden = false;
   }
 }
+
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim());
 }
+
 function validateCheckoutForm() {
   let isValid = true;
 
@@ -728,6 +1044,8 @@ function handleCheckoutSubmit(event) {
   const paymentMethod = document.getElementById("cust-payment").value;
   const paidTotal = dom.cartTotalEl ? dom.cartTotalEl.textContent : formatPrice(0);
   const orderCode = "OPT-" + Math.floor(100000 + Math.random() * 900000);
+  const hasDiscoveryInOrder = appState.cart.some((item) => item.isDiscoverySet);
+  const voucherCode = "OPTIMIST-GIFT-" + Math.floor(1000 + Math.random() * 9000);
 
   if (dom.orderSummaryText) {
     dom.orderSummaryText.textContent = `Grazie ${customerName}! La tua fragranza botanica è in preparazione.`;
@@ -738,6 +1056,11 @@ function handleCheckoutSubmit(event) {
       <p><strong>Spedizione a:</strong> ${escapeHtml(customerAddress)} (${escapeHtml(customerCap)})</p>
       <p><strong>Pagamento:</strong> ${escapeHtml(paymentMethod)}</p>
       <p><strong>Totale Pagato:</strong> ${escapeHtml(paidTotal)}</p>
+      ${
+        hasDiscoveryInOrder
+          ? `<p class="voucher-receipt-line"><strong>✦ Codice Buono / Gift Card:</strong> <code>${escapeHtml(voucherCode)}</code></p>`
+          : ""
+      }
     `;
   }
 
@@ -774,12 +1097,11 @@ function initCartEvents() {
   dom.continueShoppingBtn?.addEventListener("click", closeCartDrawer);
 }
 
-
 // ==========================================
-// 4. Extra, opzioni aggiuntive (Area Comune)
+// 6. EXTRA & CONSIGLIERA MariahTheOptimist POTENZIATA
 // ==========================================
 
-// 4.1 Notifiche Toast e Animazione Spruzzo
+// 6.1 Notifiche Toast e Animazione Spruzzo
 function showToast(text) {
   if (!dom.toastNotification || !dom.toastMessage) return;
   dom.toastMessage.textContent = text;
@@ -798,7 +1120,7 @@ function triggerPerfumeSprayAnimation() {
   dom.perfumeSprayFx.classList.add("spraying");
 }
 
-// 4.2 Marquee Flaconi in Scorrimento (Hero)
+// 6.2 Marquee Flaconi in Scorrimento (Hero)
 function renderTopMarquee() {
   if (!dom.topPerfumesMarquee) return;
   const catalog = getCatalog();
@@ -819,7 +1141,7 @@ function renderTopMarquee() {
     .join("");
 }
 
-// 4.3 Navigazione Viste ("Fragranze" / "Come lavoriamo")
+// 6.3 Navigazione Viste ("Fragranze" / "Come lavoriamo")
 function renderProcessSteps() {
   if (!dom.processStepsGrid || typeof companyProcessSteps === "undefined") return;
   dom.processStepsGrid.innerHTML = companyProcessSteps
@@ -850,7 +1172,7 @@ function switchMainView(view) {
   }
 }
 
-// 4.4 Consigliera Virtuale MariahTheOptimist
+// 6.4 Consigliera Virtuale MariahTheOptimist
 function setMariahVisibility(isVisible) {
   const dock = document.getElementById("mariah-the-optimist-dock");
   const panel = document.getElementById("mariah-dialog-panel");
@@ -1079,7 +1401,7 @@ function mountMariahTheOptimistWidget() {
   renderMariahRecommendations();
 }
 
-// 4.5 Eventi Extra e Tasto ESC Globale
+// 6.5 Eventi Extra e Tasto ESC Globale
 function initExtraEvents() {
   dom.topPerfumesMarquee?.addEventListener("click", (event) => {
     const item = event.target.closest(".marquee-item");
@@ -1111,6 +1433,7 @@ function initExtraEvents() {
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
+      if (dom.discoveryModal && !dom.discoveryModal.hidden) closeDiscoveryModal();
       if (dom.productModal && !dom.productModal.hidden) closeProductModal();
       if (dom.cartDrawer?.classList.contains("open")) closeCartDrawer();
       if (appState.mariah.isOpen) {
@@ -1132,8 +1455,9 @@ function initApp() {
   renderCatalog();
   initCatalogEvents();
 
-  // Area 2
+  // Area 2 & Discovery Set
   initModalEvents();
+  initDiscoveryEvents();
 
   // Area 3
   renderCart();
@@ -1146,5 +1470,3 @@ function initApp() {
 }
 
 initApp();
-
-
