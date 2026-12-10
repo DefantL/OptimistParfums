@@ -6,6 +6,8 @@
 const IMG_BASE_PATH = "./assets/img/";
 const FALLBACK_LANDSCAPE_IMG = `${IMG_BASE_PATH}image_56ac8b.png`;
 const MARIAH_AVATAR_IMG = `${IMG_BASE_PATH}Gemini_Generated_Image_ge6d2wge6d2wge6d.jpeg`;
+const DISCOVERY_SET_PRICE = 18.00;
+const DISCOVERY_SET_SLOTS = 3;
 
 const FREE_SHIPPING_THRESHOLD = 50;
 const STANDARD_SHIPPING_COST = 6;
@@ -212,8 +214,8 @@ const companyProcessSteps = Object.freeze([
   },
   {
     step: "04",
-    title: "Produzione Misurata & Spedizione Pulita",
-    description: "Lavoriamo in lotti controllati con astucci in carta riciclata e spedizione gratuita per ordini superiori a 50 €."
+    title: "Discovery Set & Buono da 18 €",
+    description: "Prova 3 campioncini da 2 ml a casa tua e converti l'intero importo in uno sconto sul tuo flacone preferito."
   }
 ]);
 
