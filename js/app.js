@@ -1256,7 +1256,7 @@ function mountMariahTheOptimistWidget() {
 
         <label class="mariah-refill-toggle">
           <input type="checkbox" id="mariah-refill-checkbox">
-          Preferisco flaconi ricaricabili Refill (-15%)
+          Preferisco flaconi ricaricabili Refill (-25%)
         </label>
 
         <div class="mariah-step-group">
@@ -1470,3 +1470,4 @@ function initApp() {
 }
 
 initApp();
+Visualizzazione di app.js.
