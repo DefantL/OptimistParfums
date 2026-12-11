@@ -202,10 +202,12 @@ function renderCatalog() {
   }
  const collabBanner = document.getElementById("limited-collab-banner");
   const collabBanner2 = document.getElementById("limited-collab-banner-2");
+  const collabBanner3 = document.getElementById("limited-collab-banner-3");
   const isLimitedCategory = appState.activeCategory === "Edizioni Limitate";
 
   if (collabBanner) collabBanner.hidden = !isLimitedCategory;
   if (collabBanner2) collabBanner2.hidden = !isLimitedCategory;
+  if (collabBanner3) collabBanner3.hidden = !isLimitedCategory
 
   const list = getFilteredAndSortedPerfumes();
 
@@ -230,7 +232,7 @@ function renderCatalog() {
 
   dom.productsGrid.innerHTML = list
     .map((perfume) => {
-      const isCollab = perfume.id === "opt-11";
+      const isCollab = ["opt-11", "opt-12", "opt-13"].includes(perfume.id);
       const badgeText = isCollab
         ? "✦ Special Collab"
         : perfume.ricaricabile
@@ -982,6 +984,12 @@ function initExtraEvents() {
 if (openScorzaModalBtn) {
   openScorzaModalBtn.addEventListener("click", () => {
     openProductModal("opt-12");
+    
+  });
+  // Apertura scheda Santucci dal banner
+  const openSantucciModalBtn = document.getElementById("open-santucci-modal-btn");
+  openSantucciModalBtn?.addEventListener("click", () => {
+    window.openProductModal("opt-13");
   });
 }
 

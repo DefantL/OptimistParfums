@@ -215,6 +215,23 @@ const perfumesCatalog = [
     noteFondo: "Polpa di Limone Candita, Legno Bianco Pulito",
     intensita: "4/5 — Leggera all'apertura, forte sulla pelle",
     ricaricabile: false
+  },
+  {
+    id: "opt-13",
+    nome: "Santucci — Edizine Limitata",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — Rigore progettuale & legno scuro",
+    immagineFlacone: `${IMG_BASE_PATH}Gemini_Generated_Image_6lmnqy6lmnqy6lmn.jpeg`,
+    immaginePaesaggio: `${IMG_BASE_PATH}Gemini_Generated_Image_6lmnqy6lmnqy6lmn.jpeg`,
+    coloreAccento: "#2E3B32",
+    prezzoBase: 98.00,
+    disponibilita: 6,
+    descrizione: "Edizione limitata sponsorizzata da Santucci: una composizione forte, architettonica e rigorosa dedicata a chi progetta con precisione. Legni strutturati, grafite minerale e resine secche.",
+    noteTesta: "Pepe Nero, Bergamotto Secco, Accordo Grafite",
+    noteCuore: "Legno di Cedro dell'Atlante, Cipresso, Incenso",
+    noteFondo: "Vetiver Strutturato, Cuoio Vegetale, Muschio di Quercia",
+    intensita: "5/5 — Forte, precisa e architettonica",
+    ricaricabile: false
   }
 ];
 
