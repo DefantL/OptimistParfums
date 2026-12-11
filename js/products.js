@@ -181,23 +181,6 @@ const perfumesCatalog = [
     noteFondo: "Cacao Crudo, Legno Scuro",
     intensita: "5/5 — Misteriosa e avvolgente",
     ricaricabile: false
-  }
-  {
-    id: "opt-10",
-    nome: "Eclissi di Mirra",
-    categoria: "Edizioni Limitate",
-    paesaggio: "Notte ambrata, mirra & spezie scure",
-    immagineFlacone: `${IMG_BASE_PATH}image_53457c.png`,
-    immaginePaesaggio: `${IMG_BASE_PATH}image_53457c.png`,
-    coloreAccento: "#6E2330",
-    prezzoBase: 95.00,
-    disponibilita: 5,
-    descrizione: "Raccolto limitato con mirra profonda, arancia sanguigna, cannella e legno scuro.",
-    noteTesta: "Zafferano, Arancia Rossa",
-    noteCuore: "Rosa Damascena, Mirra",
-    noteFondo: "Cacao Crudo, Legno Scuro",
-    intensita: "5/5 — Misteriosa e avvolgente",
-    ricaricabile: false
   },
   {
     id: "opt-11",
@@ -239,12 +222,13 @@ const companyProcessSteps = Object.freeze([
     title: "Produzione Misurata & Spedizione Pulita",
     description: "Lavoriamo in lotti controllati con astucci in carta riciclata e spedizione gratuita per ordini superiori a 50 €."
   }
-];
+]);
 
 /* ==========================================================================
    MOTORE DI RACCOMANDAZIONE PER MariahTheOptimist
    ========================================================================== */
 const MAX_MARIAH_RECOMMENDATIONS = 3;
+
 /** Calcola e restituisce i 3 profumi più affini alle preferenze selezionate su MariahTheOptimist */
 function getRecommendedPerfumes({ mood, noteFamily, intensityLevel, preferRefill }) {
   const scored = perfumesCatalog.map((perfume) => {

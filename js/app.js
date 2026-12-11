@@ -5,9 +5,10 @@
    ========================================================================== */
 
 // ==========================================
-// 1. CATALOGO, RICERCA E FILTRI (Area Vlad)
+// 1. STATO APPLICAZIONE E RIFERIMENTI DOM
 // ==========================================
 const TOAST_DURATION_MS = 2400;
+
 const appState = {
   activeCategory: "Tutte",
   searchQuery: "",
@@ -39,6 +40,8 @@ const dom = {
   searchInput: document.getElementById("search-input"),
   sortSelect: document.getElementById("sort-select"),
   resetFiltersBtn: document.getElementById("reset-filters-btn"),
+  limitedCollabBanner: document.getElementById("limited-collab-banner"),
+  openZhillaModalBtn: document.getElementById("open-zhilla-modal-btn"),
 
   // Area 2: Modale Piramide Olfattiva
   productModal: document.getElementById("product-modal"),
@@ -103,44 +106,64 @@ const dom = {
   toastMessage: document.getElementById("toast-message")
 };
 
+// ==========================================
+// FUNZIONI DI UTILITÀ
+// ==========================================
 function escapeHtml(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
-
-function formatPrice(value) {
-  return Number(value).toFixed(2).replace(".", ",") + " €";
+    .replace(/'/g, "&#39;");
 }
 
 function getCatalog() {
-  return typeof perfumesCatalog !== "undefined" && Array.isArray(perfumesCatalog)
-    ? perfumesCatalog
-    : [];
+  return typeof perfumesCatalog !== "undefined" ? perfumesCatalog : [];
+}
+
+function formatPrice(amount) {
+  return `${Number(amount || 0).toFixed(2).replace(".", ",")} €`;
+}
+
+function getFallbackImg() {
+  return typeof FALLBACK_LANDSCAPE_IMG !== "undefined"
+    ? FALLBACK_LANDSCAPE_IMG
+    : "./assets/img/image_56ac8b.png";
 }
 
 function renderRealisticBottleScene(perfume) {
+  const imgSrc = escapeHtml(perfume.immagineFlacone || getFallbackImg());
+  const fallbackSrc = escapeHtml(getFallbackImg());
+  const altText = escapeHtml(`${perfume.nome} - ${perfume.paesaggio}`);
+  const accent = escapeHtml(perfume.coloreAccento || "#581823");
+
   return `
-    <img
-      src="${escapeHtml(perfume.immagineFlacone)}"
-      alt="Flacone ${escapeHtml(perfume.nome)} — ${escapeHtml(perfume.paesaggio)}"
-      class="bottle-real-photo"
-      loading="lazy"
-    >
+    <div class="bottle-scene" style="--accent-color: ${accent};">
+      <img
+        src="${imgSrc}"
+        alt="${altText}"
+        class="bottle-photo"
+        loading="lazy"
+        onerror="this.onerror=null;this.src='${fallbackSrc}';"
+      >
+    </div>
   `;
 }
 
+// ==========================================
+// 1. CATALOGO, RICERCA E FILTRI
+// ==========================================
 function getFilteredAndSortedPerfumes() {
-  const catalog = getCatalog();
-  const q = appState.searchQuery.trim().toLowerCase();
+  const query = appState.searchQuery.trim().toLowerCase();
 
-  const filtered = catalog.filter((perfume) => {
+  const filtered = getCatalog().filter((perfume) => {
     const matchesCategory =
       appState.activeCategory === "Tutte" ||
       perfume.categoria === appState.activeCategory;
+
+    if (!matchesCategory) return false;
+    if (!query) return true;
 
     const searchableText = [
       perfume.nome,
@@ -150,18 +173,20 @@ function getFilteredAndSortedPerfumes() {
       perfume.noteTesta,
       perfume.noteCuore,
       perfume.noteFondo
-    ].join(" ").toLowerCase();
+    ]
+      .join(" ")
+      .toLowerCase();
 
-    return matchesCategory && (q === "" || searchableText.includes(q));
+    return searchableText.includes(query);
   });
 
   const sorted = [...filtered];
-  if (appState.sortOption === "price-asc" || appState.sortOption === "asc") {
+  if (appState.sortOption === "price-asc") {
     sorted.sort((a, b) => a.prezzoBase - b.prezzoBase);
-  } else if (appState.sortOption === "price-desc" || appState.sortOption === "desc") {
+  } else if (appState.sortOption === "price-desc") {
     sorted.sort((a, b) => b.prezzoBase - a.prezzoBase);
   } else if (appState.sortOption === "name-asc") {
-    sorted.sort((a, b) => a.nome.localeCompare(b.nome));
+    sorted.sort((a, b) => a.nome.localeCompare(b.nome, "it"));
   }
 
   return sorted;
@@ -170,67 +195,67 @@ function getFilteredAndSortedPerfumes() {
 function renderCatalog() {
   if (!dom.productsGrid) return;
 
-  const catalog = getCatalog();
-  const perfumesToShow = getFilteredAndSortedPerfumes();
+  // Mostra il banner speciale Zhilla solo nella sezione "Edizioni Limitate"
+  const limitedBanner = dom.limitedCollabBanner || document.getElementById("limited-collab-banner");
+  if (limitedBanner) {
+    limitedBanner.hidden = appState.activeCategory !== "Edizioni Limitate";
+  }
+
+  const list = getFilteredAndSortedPerfumes();
 
   if (dom.resultsCounter) {
-    dom.resultsCounter.textContent = `Visualizzate ${perfumesToShow.length} di ${catalog.length} fragranze botaniche`;
+    dom.resultsCounter.textContent =
+      list.length === 1
+        ? "1 fragranza trovata"
+        : `${list.length} fragranze trovate`;
   }
 
-  if (perfumesToShow.length === 0) {
+  if (list.length === 0) {
     dom.productsGrid.innerHTML = `
-      <div class="empty-state">
+      <div class="empty-catalog-box">
         <h3>Nessuna fragranza trovata</h3>
-        <p>Prova a cercare un'altra nota olfattiva oppure premi Reset.</p>
+        <p>Prova a modificare i filtri o a cercare un'altra nota olfattiva.</p>
+        <button type="button" class="btn-primary" id="inline-reset-btn">Mostra tutte le fragranze</button>
       </div>
     `;
+    document.getElementById("inline-reset-btn")?.addEventListener("click", resetFilters);
     return;
-    
   }
 
-  dom.productsGrid.innerHTML = perfumesToShow
+  dom.productsGrid.innerHTML = list
     .map((perfume) => {
-      const refillBadge = perfume.ricaricabile
-        ? `<span class="tag-chip tag-refill">♻ Refill</span>`
-        : `<span class="tag-chip">Ed. Limitata</span>`;
+      const isCollab = perfume.id === "opt-11";
+      const badgeText = isCollab
+        ? "✦ Special Collab"
+        : perfume.ricaricabile
+          ? "♻ Refill -15%"
+          : "✦ Ed. Numerata";
 
       return `
-        <article
-          class="product-card"
-          data-card-id="${escapeHtml(perfume.id)}"
-          style="--card-accent: ${escapeHtml(perfume.coloreAccento)}; --landscape-url: url('${escapeHtml(perfume.immaginePaesaggio)}');"
-        >
-          <div class="card-landscape-layer" aria-hidden="true"></div>
-
-          <div class="card-media">
-            <div class="card-top-tags">
-              <span class="tag-chip">${escapeHtml(perfume.categoria)}</span>
-              ${refillBadge}
-            </div>
-            <div class="card-artwork-frame">
-              ${renderRealisticBottleScene(perfume)}
-            </div>
+        <article class="product-card ${isCollab ? "product-card-collab" : ""}" data-id="${escapeHtml(perfume.id)}">
+          <div class="card-media" data-open-id="${escapeHtml(perfume.id)}">
+            ${renderRealisticBottleScene(perfume)}
+            <span class="card-badge">${escapeHtml(perfume.categoria)}</span>
+            <span class="card-refill-tag">${badgeText}</span>
           </div>
 
           <div class="card-body">
-            <p class="card-landscape-name">${escapeHtml(perfume.paesaggio)}</p>
-            <h2 class="card-title">${escapeHtml(perfume.nome)}</h2>
-            <p class="card-notes-preview">
-              <strong>Note:</strong> ${escapeHtml(perfume.noteTesta)}, ${escapeHtml(perfume.noteCuore)}
-            </p>
-            <p class="card-base-hint">Fondo: ${escapeHtml(perfume.noteFondo)} • Clicca per piramide</p>
+            <p class="card-landscape">${escapeHtml(perfume.paesaggio)}</p>
+            <h3 class="card-title">${escapeHtml(perfume.nome)}</h3>
+            <p class="card-desc">${escapeHtml(perfume.descrizione)}</p>
+
+            <div class="card-notes-preview">
+              <strong>Note chiave:</strong> ${escapeHtml(perfume.noteTesta)}
+            </div>
 
             <div class="card-footer">
               <div class="card-price">
-                ${formatPrice(perfume.prezzoBase)} <small>/ 50 ml</small>
+                <span class="price-from">50 ml</span>
+                <strong>${formatPrice(perfume.prezzoBase)}</strong>
               </div>
               <div class="card-actions">
-                <button type="button" class="btn-outline" data-action="details" data-id="${escapeHtml(perfume.id)}">
-                  Scopri
-                </button>
-                <button type="button" class="btn-quick-add" data-action="quick-add" data-id="${escapeHtml(perfume.id)}">
-                  Acquista
-                </button>
+                <button type="button" class="btn-outline" data-open-id="${escapeHtml(perfume.id)}">Dettagli</button>
+                <button type="button" class="btn-primary" data-quick-buy="${escapeHtml(perfume.id)}">Acquista</button>
               </div>
             </div>
           </div>
@@ -238,9 +263,23 @@ function renderCatalog() {
       `;
     })
     .join("");
-    const limitedBanner = document.getElementById("limited-collab-banner");
-  if (limitedBanner) {
-    limitedBanner.hidden = appState.activeCategory !== "Edizioni Limitate";
+}
+
+function resetFilters() {
+  appState.activeCategory = "Tutte";
+  appState.searchQuery = "";
+  appState.sortOption = "default";
+
+  if (dom.searchInput) dom.searchInput.value = "";
+  if (dom.sortSelect) dom.sortSelect.value = "default";
+
+  dom.categoryFilters?.querySelectorAll(".filter-btn").forEach((btn) => {
+    const isAll = btn.dataset.category === "Tutte";
+    btn.classList.toggle("active", isAll);
+    btn.setAttribute("aria-pressed", String(isAll));
+  });
+
+  renderCatalog();
 }
 
 function initCatalogEvents() {
@@ -248,9 +287,13 @@ function initCatalogEvents() {
     const btn = event.target.closest(".filter-btn");
     if (!btn) return;
 
-    appState.activeCategory = btn.dataset.category;
-    dom.categoryFilters.querySelectorAll(".filter-btn").forEach((el) => el.classList.remove("active"));
-    btn.classList.add("active");
+    appState.activeCategory = btn.dataset.category || "Tutte";
+    dom.categoryFilters.querySelectorAll(".filter-btn").forEach((b) => {
+      const isActive = b === btn;
+      b.classList.toggle("active", isActive);
+      b.setAttribute("aria-pressed", String(isActive));
+    });
+
     renderCatalog();
   });
 
@@ -264,72 +307,41 @@ function initCatalogEvents() {
     renderCatalog();
   });
 
-  dom.resetFiltersBtn?.addEventListener("click", () => {
-    appState.activeCategory = "Tutte";
-    appState.searchQuery = "";
-    appState.sortOption = "default";
-    if (dom.searchInput) dom.searchInput.value = "";
-    if (dom.sortSelect) dom.sortSelect.value = "default";
-    dom.categoryFilters?.querySelectorAll(".filter-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.category === "Tutte");
-    });
-    renderCatalog();
-  });
+  dom.resetFiltersBtn?.addEventListener("click", resetFilters);
 
   dom.productsGrid?.addEventListener("click", (event) => {
-    const quickAddBtn = event.target.closest("button[data-action='quick-add']");
-    if (quickAddBtn) {
-      event.stopPropagation();
-      window.addToCart(quickAddBtn.dataset.id, 50, "Flacone Standard", null, true);
+    const openBtn = event.target.closest("[data-open-id]");
+    if (openBtn?.dataset.openId) {
+      window.openProductModal(openBtn.dataset.openId);
       return;
     }
 
-    const detailsBtn = event.target.closest("button[data-action='details']");
-    if (detailsBtn) {
-      event.stopPropagation();
-      window.openProductModal(detailsBtn.dataset.id);
-      return;
-    }
-
-    const clickedCard = event.target.closest(".product-card");
-    if (clickedCard?.dataset.cardId) {
-      window.openProductModal(clickedCard.dataset.cardId);
+    const buyBtn = event.target.closest("[data-quick-buy]");
+    if (buyBtn?.dataset.quickBuy) {
+      window.addToCart(buyBtn.dataset.quickBuy, 50, "Flacone Standard", null, true);
     }
   });
 }
 
 // ==========================================
-// 2. MODALE PIRAMIDE OLFATTIVA (Area Gabriele)
+// 2. MODALE DETTAGLIO PRODOTTO & PIRAMIDE OLFATTIVA
 // ==========================================
-function updateModalOptionButtons() {
-  dom.sizeSelector?.querySelectorAll(".opt-btn").forEach((btn) => {
-    btn.classList.toggle("active", Number(btn.dataset.size) === appState.selectedSize);
-  });
+function calculateSelectedPrice() {
+  const perfume = appState.currentModalPerfume;
+  if (!perfume) return 0;
 
-  dom.bottleSelector?.querySelectorAll(".opt-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.type === appState.selectedBottleType);
-  });
+  const sizePrice = perfume.prezzoBase * appState.selectedMultiplier;
+  const finalPrice = sizePrice * (1 - appState.selectedDiscount);
+  return Math.round(finalPrice * 100) / 100;
 }
 
-function calculateModalPrice() {
-  if (!appState.currentModalPerfume) return 0;
-  const rawPrice = appState.currentModalPerfume.prezzoBase * appState.selectedMultiplier;
-  const discounted = rawPrice * (1 - appState.selectedDiscount);
-  return Math.round(discounted * 100) / 100;
+function updateModalPriceDisplay() {
+  if (!dom.modalPrice) return;
+  dom.modalPrice.textContent = formatPrice(calculateSelectedPrice());
 }
 
-function updateModalDynamicPrice() {
-  if (dom.modalPrice) {
-    dom.modalPrice.textContent = formatPrice(calculateModalPrice());
-  }
-}
-
-window.openProductModal = function (idOrPerfume) {
-  const perfume =
-    typeof idOrPerfume === "object" && idOrPerfume !== null
-      ? idOrPerfume
-      : getCatalog().find((item) => String(item.id) === String(idOrPerfume));
-
+window.openProductModal = function openProductModal(perfumeId) {
+  const perfume = getCatalog().find((item) => item.id === perfumeId);
   if (!perfume || !dom.productModal) return;
 
   appState.currentModalPerfume = perfume;
@@ -338,86 +350,99 @@ window.openProductModal = function (idOrPerfume) {
   appState.selectedBottleType = "Flacone Standard";
   appState.selectedDiscount = 0;
 
-  if (dom.modalTitle) dom.modalTitle.textContent = perfume.nome;
-  if (dom.modalLandscapeLabel) dom.modalLandscapeLabel.textContent = `Paesaggio: ${perfume.paesaggio}`;
-  if (dom.modalDesc) dom.modalDesc.textContent = perfume.descrizione;
-  if (dom.modalCategoryBadge) dom.modalCategoryBadge.textContent = perfume.categoria;
-  if (dom.modalIntensity) dom.modalIntensity.textContent = perfume.intensita;
-
-  if (dom.modalArtworkBox) dom.modalArtworkBox.innerHTML = renderRealisticBottleScene(perfume);
   if (dom.modalLandscapeBg) {
-    const fallbackImg = typeof FALLBACK_LANDSCAPE_IMG !== "undefined" ? FALLBACK_LANDSCAPE_IMG : perfume.immaginePaesaggio;
-    dom.modalLandscapeBg.style.backgroundImage = `url('${perfume.immaginePaesaggio}'), url('${fallbackImg}')`;
+    dom.modalLandscapeBg.style.backgroundImage = `url("${perfume.immaginePaesaggio || getFallbackImg()}")`;
   }
-
-  if (dom.modalRefillBadge && dom.refillOptionBtn) {
-    if (perfume.ricaricabile) {
-      dom.modalRefillBadge.textContent = "♻ Flacone Ricaricabile";
-      dom.refillOptionBtn.disabled = false;
-    } else {
-      dom.modalRefillBadge.textContent = "✦ Flacone da Collezione (Non Refill)";
-      dom.refillOptionBtn.disabled = true;
-    }
+  if (dom.modalArtworkBox) {
+    dom.modalArtworkBox.innerHTML = renderRealisticBottleScene(perfume);
   }
-
+  if (dom.modalCategoryBadge) dom.modalCategoryBadge.textContent = perfume.categoria;
+  if (dom.modalRefillBadge) {
+    dom.modalRefillBadge.textContent = perfume.ricaricabile
+      ? "♻ Refill disponibile (-15%)"
+      : "✦ Edizione Limitata Numerata";
+  }
+  if (dom.modalLandscapeLabel) dom.modalLandscapeLabel.textContent = perfume.paesaggio;
+  if (dom.modalTitle) dom.modalTitle.textContent = perfume.nome;
+  if (dom.modalDesc) dom.modalDesc.textContent = perfume.descrizione;
+  if (dom.modalIntensity) dom.modalIntensity.textContent = perfume.intensita;
   if (dom.modalNoteTop) dom.modalNoteTop.textContent = perfume.noteTesta;
   if (dom.modalNoteHeart) dom.modalNoteHeart.textContent = perfume.noteCuore;
   if (dom.modalNoteBase) dom.modalNoteBase.textContent = perfume.noteFondo;
 
-  if (dom.olfactoryPyramid) {
-    dom.olfactoryPyramid.classList.remove("animate-pyramid");
-    void dom.olfactoryPyramid.offsetWidth;
-    dom.olfactoryPyramid.classList.add("animate-pyramid");
+  // Reset selezione formato a 50 ml
+  dom.sizeSelector?.querySelectorAll(".opt-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.size === "50");
+  });
+
+  // Reset selezione confezione
+  dom.bottleSelector?.querySelectorAll(".opt-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.type === "Flacone Standard");
+  });
+
+  if (dom.refillOptionBtn) {
+    dom.refillOptionBtn.disabled = !perfume.ricaricabile;
+    dom.refillOptionBtn.hidden = !perfume.ricaricabile;
   }
 
-  updateModalOptionButtons();
-  updateModalDynamicPrice();
-
+  updateModalPriceDisplay();
   dom.productModal.hidden = false;
+  document.body.style.overflow = "hidden";
 };
-
-// Alias di compatibilità
-window.apriPiramideOlfattiva = window.openProductModal;
-window.openPyramidModal = window.openProductModal;
 
 function closeProductModal() {
   if (!dom.productModal) return;
   dom.productModal.hidden = true;
-  appState.currentModalPerfume = null;
+  document.body.style.overflow = "";
 }
 
 function initModalEvents() {
   dom.closeModalBtn?.addEventListener("click", closeProductModal);
+
   dom.productModal?.addEventListener("click", (event) => {
-    if (event.target === dom.productModal) closeProductModal();
+    if (event.target === dom.productModal) {
+      closeProductModal();
+    }
   });
 
   dom.sizeSelector?.addEventListener("click", (event) => {
     const btn = event.target.closest(".opt-btn");
     if (!btn) return;
-    appState.selectedSize = Number(btn.dataset.size);
-    appState.selectedMultiplier = Number(btn.dataset.mult);
-    updateModalOptionButtons();
-    updateModalDynamicPrice();
+
+    appState.selectedSize = Number(btn.dataset.size) || 50;
+    appState.selectedMultiplier = Number(btn.dataset.mult) || 1;
+
+    dom.sizeSelector.querySelectorAll(".opt-btn").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+    });
+
+    updateModalPriceDisplay();
   });
 
   dom.bottleSelector?.addEventListener("click", (event) => {
     const btn = event.target.closest(".opt-btn");
     if (!btn || btn.disabled) return;
-    appState.selectedBottleType = btn.dataset.type;
-    appState.selectedDiscount = Number(btn.dataset.discount);
-    updateModalOptionButtons();
-    updateModalDynamicPrice();
+
+    appState.selectedBottleType = btn.dataset.type || "Flacone Standard";
+    appState.selectedDiscount = Number(btn.dataset.discount) || 0;
+
+    dom.bottleSelector.querySelectorAll(".opt-btn").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+    });
+
+    updateModalPriceDisplay();
   });
 
   dom.modalAddBtn?.addEventListener("click", () => {
-    if (!appState.currentModalPerfume) return;
-    const configuredPrice = calculateModalPrice();
+    const perfume = appState.currentModalPerfume;
+    if (!perfume) return;
+
+    const unitPrice = calculateSelectedPrice();
     window.addToCart(
-      appState.currentModalPerfume.id,
+      perfume.id,
       appState.selectedSize,
       appState.selectedBottleType,
-      configuredPrice,
+      unitPrice,
       true
     );
     closeProductModal();
@@ -425,180 +450,128 @@ function initModalEvents() {
 }
 
 // ==========================================
-// 3. CARRELLO, LOCALSTORAGE E CHECKOUT (Area Ludovico)
+// 3. CARRELLO, STORAGE E CHECKOUT
 // ==========================================
-
-const CART_STORAGE_KEY = typeof STORAGE_KEY !== "undefined" ? STORAGE_KEY : "optimist_parfums_cart_v1";
-const SHIPPING_FREE_LIMIT = typeof FREE_SHIPPING_THRESHOLD !== "undefined" ? FREE_SHIPPING_THRESHOLD : 50;
-const SHIPPING_STD_COST = typeof STANDARD_SHIPPING_COST !== "undefined" ? STANDARD_SHIPPING_COST : 6;
-
 function loadCartFromStorage() {
   try {
-    const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
-    if (!Array.isArray(saved)) return [];
-
-    return saved
-      .filter(
-        (item) =>
-          item &&
-          item.key &&
-          item.id !== undefined &&
-          (item.nome || item.name) &&
-          Number.isFinite(Number(item.unitPrice ?? item.price))
-      )
-      .map((item) => ({
-        key: String(item.key),
-        id: item.id,
-        nome: String(item.nome || item.name),
-        size: Number(String(item.size).replace(/\D/g, "")) || 50,
-        bottleType: String(item.bottleType || "Flacone Standard"),
-        unitPrice: Number(item.unitPrice ?? item.price),
-        qty: Math.max(1, Number.parseInt(item.qty, 10) || 1)
-      }));
-  } catch (error) {
-    console.warn("Carrello salvato non valido. Reimpostato.", error);
+    const raw = localStorage.getItem(
+      typeof STORAGE_KEY !== "undefined" ? STORAGE_KEY : "optimist_parfums_cart_v1"
+    );
+    const parsed = JSON.parse(raw || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
     return [];
   }
 }
 
 function saveCartToStorage() {
   try {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(appState.cart));
-  } catch (error) {
-    console.warn("Impossibile salvare il carrello nel localStorage.", error);
+    localStorage.setItem(
+      typeof STORAGE_KEY !== "undefined" ? STORAGE_KEY : "optimist_parfums_cart_v1",
+      JSON.stringify(appState.cart)
+    );
+  } catch {
+    // Ignora eventuali limiti dello storage in modalità privata
   }
-}
-
-function showCartView(viewName) {
-  if (dom.cartItemsView) dom.cartItemsView.hidden = viewName !== "items";
-  if (dom.checkoutView) dom.checkoutView.hidden = viewName !== "checkout";
-  if (dom.orderSuccessView) dom.orderSuccessView.hidden = viewName !== "success";
-  if (dom.cartFooter) dom.cartFooter.hidden = viewName !== "items" || appState.cart.length === 0;
 }
 
 function openCartDrawer() {
-  if (typeof setMariahVisibility === "function") setMariahVisibility(false);
-  showCartView("items");
-  if (dom.cartOverlay) dom.cartOverlay.hidden = false;
-  dom.cartDrawer?.classList.add("open");
-  dom.cartDrawer?.setAttribute("aria-hidden", "false");
-  if (typeof triggerPerfumeSprayAnimation === "function") triggerPerfumeSprayAnimation();
-   dom.closeCartBtn?.focus();
+  if (!dom.cartDrawer || !dom.cartOverlay) return;
+  dom.cartOverlay.hidden = false;
+  dom.cartDrawer.classList.add("open");
+  dom.cartDrawer.setAttribute("aria-hidden", "false");
+  showCartStep("items");
 }
 
 function closeCartDrawer() {
-  dom.cartDrawer?.classList.remove("open");
-  dom.cartDrawer?.setAttribute("aria-hidden", "true");
-  if (dom.cartOverlay) dom.cartOverlay.hidden = true;
-  if (typeof setMariahVisibility === "function") setMariahVisibility(true);
+  if (!dom.cartDrawer || !dom.cartOverlay) return;
+  dom.cartDrawer.classList.remove("open");
+  dom.cartDrawer.setAttribute("aria-hidden", "true");
+  dom.cartOverlay.hidden = true;
 }
 
-window.addToCart = function (
-  itemOrId,
+function showCartStep(step) {
+  if (dom.cartItemsView) dom.cartItemsView.hidden = step !== "items";
+  if (dom.checkoutView) dom.checkoutView.hidden = step !== "checkout";
+  if (dom.orderSuccessView) dom.orderSuccessView.hidden = step !== "success";
+  if (dom.cartFooter) dom.cartFooter.hidden = step !== "items" || appState.cart.length === 0;
+  if (dom.shippingTracker) dom.shippingTracker.hidden = step === "success";
+}
+
+window.addToCart = function addToCart(
+  perfumeId,
   size = 50,
   bottleType = "Flacone Standard",
-  unitPrice = null,
-  shouldOpenDrawer = true
+  customUnitPrice = null,
+  openDrawerAfter = false
 ) {
-  let perfume = itemOrId;
-
-  if (typeof itemOrId === "number" || typeof itemOrId === "string") {
-    perfume = getCatalog().find((item) => String(item.id) === String(itemOrId));
-  }
-
+  const perfume = getCatalog().find((p) => p.id === perfumeId);
   if (!perfume) return;
 
-  const numericSize = Number(String(size).replace(/\D/g, "")) || 50;
-  const finalBottleType = perfume.bottleType || bottleType;
-  const finalUnitPrice =
-    unitPrice !== null
-      ? Number(unitPrice)
-      : perfume.price !== undefined
-        ? Number(perfume.price)
-        : Number(perfume.prezzoBase);
+  const mult = size === 30 ? 0.72 : size === 100 ? 1.65 : 1;
+  const discount = bottleType.includes("Refill") ? 0.15 : 0;
+  const computedPrice =
+    customUnitPrice !== null
+      ? customUnitPrice
+      : Math.round(perfume.prezzoBase * mult * (1 - discount) * 100) / 100;
 
-  const perfumeName = perfume.nome || perfume.name;
-  const cartItemKey = `${perfume.id}-${numericSize}-${finalBottleType}`;
-  const existingItem = appState.cart.find((item) => item.key === cartItemKey);
+  const itemKey = `${perfume.id}_${size}_${bottleType}`;
+  const existing = appState.cart.find((entry) => entry.key === itemKey);
 
-  if (existingItem) {
-    existingItem.qty += 1;
+  if (existing) {
+    existing.qty += 1;
   } else {
     appState.cart.push({
-      key: cartItemKey,
+      key: itemKey,
       id: perfume.id,
-      nome: perfumeName,
-      size: numericSize,
-      bottleType: finalBottleType,
-      unitPrice: finalUnitPrice,
+      nome: perfume.nome,
+      immagine: perfume.immagineFlacone,
+      size,
+      bottleType,
+      unitPrice: computedPrice,
       qty: 1
     });
   }
 
   saveCartToStorage();
   renderCart();
+  showToast(`${perfume.nome} (${size} ml) aggiunto al carrello`);
 
-  if (typeof showToast === "function") {
-    showToast(`✦ ${perfumeName} (${numericSize} ml) aggiunto al carrello`);
-  }
-
-  if (shouldOpenDrawer) {
+  if (openDrawerAfter) {
     openCartDrawer();
+    triggerPerfumeSprayAnimation();
   }
 };
 
-// Alias di compatibilità
-window.aggiungiAlCarrello = window.addToCart;
-
-function changeItemQuantity(itemKey, delta) {
-  const item = appState.cart.find((entry) => entry.key === itemKey);
-  if (!item) return;
-
-  item.qty += delta;
-  if (item.qty <= 0) {
-    appState.cart = appState.cart.filter((entry) => entry.key !== itemKey);
-  }
-
-  saveCartToStorage();
-  renderCart();
-}
-
-function removeCartItem(itemKey) {
-  appState.cart = appState.cart.filter((entry) => entry.key !== itemKey);
-  saveCartToStorage();
-  renderCart();
-}
-
-function clearCart() {
-  appState.cart = [];
-  saveCartToStorage();
-  renderCart();
-  if (typeof showToast === "function") showToast("Carrello svuotato");
-}
-
 function renderCart() {
-  const totalItemsCount = appState.cart.reduce((sum, item) => sum + item.qty, 0);
-  if (dom.cartBadge) dom.cartBadge.textContent = totalItemsCount;
-
+  const totalQty = appState.cart.reduce((sum, item) => sum + item.qty, 0);
   const subtotal = appState.cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
-  const hasFreeShipping = subtotal >= SHIPPING_FREE_LIMIT;
-  const shippingCost = subtotal === 0 ? 0 : hasFreeShipping ? 0 : SHIPPING_STD_COST;
-  const finalTotal = subtotal + shippingCost;
 
-  const progressPercent = Math.min((subtotal / SHIPPING_FREE_LIMIT) * 100, 100);
-  if (dom.shippingProgressBar) dom.shippingProgressBar.style.width = `${progressPercent}%`;
+  const freeThreshold =
+    typeof FREE_SHIPPING_THRESHOLD !== "undefined" ? FREE_SHIPPING_THRESHOLD : 50;
+  const stdShipping =
+    typeof STANDARD_SHIPPING_COST !== "undefined" ? STANDARD_SHIPPING_COST : 6;
 
-  if (dom.shippingTracker && dom.shippingMessage) {
-    if (subtotal === 0) {
-      dom.shippingTracker.classList.remove("unlocked");
-      dom.shippingMessage.textContent = `Spedizione gratuita per ordini superiori a ${formatPrice(SHIPPING_FREE_LIMIT)}`;
-    } else if (hasFreeShipping) {
-      dom.shippingTracker.classList.add("unlocked");
-      dom.shippingMessage.textContent = "✦ Hai sbloccato la spedizione gratuita carbon-neutral!";
+  const shipping = subtotal === 0 || subtotal >= freeThreshold ? 0 : stdShipping;
+  const total = subtotal + shipping;
+
+  if (dom.cartBadge) dom.cartBadge.textContent = String(totalQty);
+  if (dom.cartSubtotalEl) dom.cartSubtotalEl.textContent = formatPrice(subtotal);
+  if (dom.cartShippingEl) {
+    dom.cartShippingEl.textContent = shipping === 0 && subtotal > 0 ? "Gratuita" : formatPrice(shipping);
+  }
+  if (dom.cartTotalEl) dom.cartTotalEl.textContent = formatPrice(total);
+
+  // Barra progresso spedizione gratuita
+  if (dom.shippingMessage && dom.shippingProgressBar) {
+    if (subtotal >= freeThreshold) {
+      dom.shippingMessage.textContent = "✦ Hai ottenuto la spedizione gratuita carbon-neutral!";
+      dom.shippingProgressBar.style.width = "100%";
     } else {
-      dom.shippingTracker.classList.remove("unlocked");
-      const remaining = SHIPPING_FREE_LIMIT - subtotal;
-      dom.shippingMessage.textContent = `Aggiungi ${formatPrice(remaining)} per ottenere la spedizione gratuita`;
+      const remaining = freeThreshold - subtotal;
+      const pct = Math.min(100, Math.round((subtotal / freeThreshold) * 100));
+      dom.shippingMessage.textContent = `Aggiungi ${formatPrice(remaining)} per la spedizione gratuita`;
+      dom.shippingProgressBar.style.width = `${pct}%`;
     }
   }
 
@@ -606,167 +579,155 @@ function renderCart() {
 
   if (appState.cart.length === 0) {
     dom.cartItemsList.innerHTML = `
-      <div class="empty-state">
-        <p>Il tuo carrello botanico è vuoto.</p>
-        <p class="empty-state-hint">
-          Clicca su un flacone per aprirne la piramide olfattiva o premi Acquista.
-        </p>
+      <div class="empty-cart-state">
+        <p>Il tuo carrello botanico è ancora vuoto.</p>
+        <small>Esplora le fragranze o chiedi consiglio a MariahTheOptimist.</small>
       </div>
     `;
     if (dom.cartFooter) dom.cartFooter.hidden = true;
     return;
   }
 
-  const catalog = getCatalog();
-  dom.cartItemsList.innerHTML = appState.cart
-    .map((item) => {
-      const rowTotal = item.unitPrice * item.qty;
-      const sourcePerfume = catalog.find((p) => String(p.id) === String(item.id)) || catalog[0];
-      return `
-        <div class="cart-item">
-          <div class="cart-item-artwork">
-            ${sourcePerfume ? renderRealisticBottleScene(sourcePerfume) : ""}
-          </div>
-          <div class="cart-item-info">
-            <div class="cart-item-title">${escapeHtml(item.nome)}</div>
-            <div class="cart-item-meta">${item.size} ml • ${escapeHtml(item.bottleType)}</div>
-
-            <div class="cart-item-controls">
-              <div class="qty-box">
-                <button type="button" class="qty-btn" data-qty-action="dec" data-key="${escapeHtml(item.key)}" aria-label="Riduci quantità">−</button>
-                <span>${item.qty}</span>
-                <button type="button" class="qty-btn" data-qty-action="inc" data-key="${escapeHtml(item.key)}" aria-label="Aumenta quantità">+</button>
-              </div>
-
-              <strong>${formatPrice(rowTotal)}</strong>
-
-              <button type="button" class="remove-item-btn" data-remove-key="${escapeHtml(item.key)}">
-                Rimuovi
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
-
-  if (dom.cartSubtotalEl) dom.cartSubtotalEl.textContent = formatPrice(subtotal);
-  if (dom.cartShippingEl) dom.cartShippingEl.textContent = hasFreeShipping ? "Gratuita" : formatPrice(shippingCost);
-  if (dom.cartTotalEl) dom.cartTotalEl.textContent = formatPrice(finalTotal);
-
-  if (dom.cartItemsView && !dom.cartItemsView.hidden && dom.cartFooter) {
+  if (dom.cartFooter && dom.cartItemsView && !dom.cartItemsView.hidden) {
     dom.cartFooter.hidden = false;
   }
-}
-function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim());
-}
-function validateCheckoutForm() {
-  let isValid = true;
 
-  const nameInput = document.getElementById("cust-name");
-  const emailInput = document.getElementById("cust-email");
-  const addressInput = document.getElementById("cust-address");
-  const capInput = document.getElementById("cust-cap");
-  const paymentInput = document.getElementById("cust-payment");
-
-  document.getElementById("err-name").textContent = "";
-  document.getElementById("err-email").textContent = "";
-  document.getElementById("err-address").textContent = "";
-  document.getElementById("err-cap").textContent = "";
-  document.getElementById("err-payment").textContent = "";
-
-  if (!nameInput || nameInput.value.trim().length < 3) {
-    document.getElementById("err-name").textContent = "Inserisci nome e cognome validi (min. 3 caratteri).";
-    isValid = false;
-  }
-
-  if (!emailInput || !isValidEmail(emailInput.value)) {
-    document.getElementById("err-email").textContent = "Inserisci un indirizzo email valido.";
-    isValid = false;
-  }
-
-  if (!addressInput || addressInput.value.trim().length < 5) {
-    document.getElementById("err-address").textContent = "Inserisci un indirizzo completo.";
-    isValid = false;
-  }
-
-  const capRegex = /^[0-9]{5}$/;
-  if (!capInput || !capRegex.test(capInput.value.trim())) {
-    document.getElementById("err-cap").textContent = "Il CAP deve essere composto da 5 cifre.";
-    isValid = false;
-  }
-
-  if (!paymentInput || paymentInput.value === "") {
-    document.getElementById("err-payment").textContent = "Seleziona un metodo di pagamento.";
-    isValid = false;
-  }
-
-  return isValid;
-}
-
-function handleCheckoutSubmit(event) {
-  event.preventDefault();
-  if (!validateCheckoutForm()) return;
-
-  const customerName = document.getElementById("cust-name").value.trim();
-  const customerAddress = document.getElementById("cust-address").value.trim();
-  const customerCap = document.getElementById("cust-cap").value.trim();
-  const paymentMethod = document.getElementById("cust-payment").value;
-  const paidTotal = dom.cartTotalEl ? dom.cartTotalEl.textContent : formatPrice(0);
-  const orderCode = "OPT-" + Math.floor(100000 + Math.random() * 900000);
-
-  if (dom.orderSummaryText) {
-    dom.orderSummaryText.textContent = `Grazie ${customerName}! La tua fragranza botanica è in preparazione.`;
-  }
-  if (dom.orderReceiptBox) {
-    dom.orderReceiptBox.innerHTML = `
-      <p><strong>Codice Ordine:</strong> ${escapeHtml(orderCode)}</p>
-      <p><strong>Spedizione a:</strong> ${escapeHtml(customerAddress)} (${escapeHtml(customerCap)})</p>
-      <p><strong>Pagamento:</strong> ${escapeHtml(paymentMethod)}</p>
-      <p><strong>Totale Pagato:</strong> ${escapeHtml(paidTotal)}</p>
-    `;
-  }
-
-  appState.cart = [];
-  saveCartToStorage();
-  renderCart();
-  dom.checkoutForm?.reset();
-  showCartView("success");
+  dom.cartItemsList.innerHTML = appState.cart
+    .map(
+      (item) => `
+        <div class="cart-item-row" data-key="${escapeHtml(item.key)}">
+          <img
+            src="${escapeHtml(item.immagine || getFallbackImg())}"
+            alt="${escapeHtml(item.nome)}"
+            class="cart-item-thumb"
+            onerror="this.onerror=null;this.src='${escapeHtml(getFallbackImg())}';"
+          >
+          <div class="cart-item-details">
+            <h4>${escapeHtml(item.nome)}</h4>
+            <p>${item.size} ml • ${escapeHtml(item.bottleType)}</p>
+            <strong>${formatPrice(item.unitPrice * item.qty)}</strong>
+          </div>
+          <div class="cart-item-controls">
+            <button type="button" class="qty-btn" data-qty-delta="-1" data-item-key="${escapeHtml(item.key)}" aria-label="Riduci quantità">−</button>
+            <span>${item.qty}</span>
+            <button type="button" class="qty-btn" data-qty-delta="1" data-item-key="${escapeHtml(item.key)}" aria-label="Aumenta quantità">+</button>
+            <button type="button" class="remove-item-btn" data-remove-key="${escapeHtml(item.key)}" aria-label="Rimuovi articolo">✕</button>
+          </div>
+        </div>
+      `
+    )
+    .join("");
 }
 
 function initCartEvents() {
   dom.openCartBtn?.addEventListener("click", openCartDrawer);
   dom.closeCartBtn?.addEventListener("click", closeCartDrawer);
-  dom.clearCartBtn?.addEventListener("click", clearCart);
   dom.cartOverlay?.addEventListener("click", closeCartDrawer);
 
+  dom.clearCartBtn?.addEventListener("click", () => {
+    appState.cart = [];
+    saveCartToStorage();
+    renderCart();
+    showCartStep("items");
+  });
+
   dom.cartItemsList?.addEventListener("click", (event) => {
-    const qtyBtn = event.target.closest("button[data-qty-action]");
+    const qtyBtn = event.target.closest("[data-qty-delta]");
     if (qtyBtn) {
-      const delta = qtyBtn.dataset.qtyAction === "inc" ? 1 : -1;
-      changeItemQuantity(qtyBtn.dataset.key, delta);
+      const key = qtyBtn.dataset.itemKey;
+      const delta = Number(qtyBtn.dataset.qtyDelta);
+      const item = appState.cart.find((entry) => entry.key === key);
+      if (!item) return;
+
+      item.qty += delta;
+      if (item.qty <= 0) {
+        appState.cart = appState.cart.filter((entry) => entry.key !== key);
+      }
+      saveCartToStorage();
+      renderCart();
       return;
     }
 
-    const removeBtn = event.target.closest("button[data-remove-key]");
+    const removeBtn = event.target.closest("[data-remove-key]");
     if (removeBtn) {
-      removeCartItem(removeBtn.dataset.removeKey);
+      const key = removeBtn.dataset.removeKey;
+      appState.cart = appState.cart.filter((entry) => entry.key !== key);
+      saveCartToStorage();
+      renderCart();
     }
   });
 
-  dom.goToCheckoutBtn?.addEventListener("click", () => showCartView("checkout"));
-  dom.backToCartBtn?.addEventListener("click", () => showCartView("items"));
-  dom.checkoutForm?.addEventListener("submit", handleCheckoutSubmit);
-  dom.continueShoppingBtn?.addEventListener("click", closeCartDrawer);
+  dom.goToCheckoutBtn?.addEventListener("click", () => {
+    if (appState.cart.length === 0) return;
+    showCartStep("checkout");
+  });
+
+  dom.backToCartBtn?.addEventListener("click", () => {
+    showCartStep("items");
+  });
+
+  dom.checkoutForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const nameInput = document.getElementById("cust-name");
+    const emailInput = document.getElementById("cust-email");
+    const addressInput = document.getElementById("cust-address");
+    const capInput = document.getElementById("cust-cap");
+    const paymentInput = document.getElementById("cust-payment");
+
+    const name = nameInput?.value.trim() || "";
+    const email = emailInput?.value.trim() || "";
+    const address = addressInput?.value.trim() || "";
+    const cap = capInput?.value.trim() || "";
+    const payment = paymentInput?.value.trim() || "";
+
+    let isValid = true;
+
+    const setErr = (id, msg) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = msg;
+      if (msg) isValid = false;
+    };
+
+    setErr("err-name", name.length < 2 ? "Inserisci nome e cognome validi." : "");
+    setErr("err-email", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "Inserisci un'email valida." : "");
+    setErr("err-address", address.length < 5 ? "Inserisci un indirizzo completo." : "");
+    setErr("err-cap", !/^\d{5}$/.test(cap) ? "Il CAP deve avere 5 cifre." : "");
+    setErr("err-payment", !payment ? "Seleziona un metodo di pagamento." : "");
+
+    if (!isValid) return;
+
+    const orderItemsHtml = appState.cart
+      .map((item) => `<div>• ${escapeHtml(item.nome)} (${item.size} ml, ${escapeHtml(item.bottleType)}) × ${item.qty}</div>`)
+      .join("");
+
+    if (dom.orderSummaryText) {
+      dom.orderSummaryText.textContent = `Grazie ${name}, il tuo ordine è stato registrato e verrà spedito a ${address} (${cap}).`;
+    }
+    if (dom.orderReceiptBox) {
+      dom.orderReceiptBox.innerHTML = `
+        <strong>Riepilogo ordine (${escapeHtml(payment)}):</strong>
+        ${orderItemsHtml}
+      `;
+    }
+
+    appState.cart = [];
+    saveCartToStorage();
+    renderCart();
+    dom.checkoutForm.reset();
+    showCartStep("success");
+    triggerPerfumeSprayAnimation();
+  });
+
+  dom.continueShoppingBtn?.addEventListener("click", () => {
+    closeCartDrawer();
+    showCartStep("items");
+  });
 }
 
-
 // ==========================================
-// 4. Extra, opzioni aggiuntive (Area Comune)
+// 4. EXTRA (TOAST, MARQUEE, VISTE AZIENDA, MARIAH)
 // ==========================================
-
-// 4.1 Notifiche Toast e Animazione Spruzzo
 function showToast(text) {
   if (!dom.toastNotification || !dom.toastMessage) return;
   dom.toastMessage.textContent = text;
@@ -785,7 +746,6 @@ function triggerPerfumeSprayAnimation() {
   dom.perfumeSprayFx.classList.add("spraying");
 }
 
-// 4.2 Marquee Flaconi in Scorrimento (Hero)
 function renderTopMarquee() {
   if (!dom.topPerfumesMarquee) return;
   const catalog = getCatalog();
@@ -806,7 +766,6 @@ function renderTopMarquee() {
     .join("");
 }
 
-// 4.3 Navigazione Viste ("Fragranze" / "Come lavoriamo")
 function renderProcessSteps() {
   if (!dom.processStepsGrid || typeof companyProcessSteps === "undefined") return;
   dom.processStepsGrid.innerHTML = companyProcessSteps
@@ -837,21 +796,11 @@ function switchMainView(view) {
   }
 }
 
-// 4.4 Consigliera Virtuale MariahTheOptimist
-function setMariahVisibility(isVisible) {
-  const dock = document.getElementById("mariah-the-optimist-dock");
-  const panel = document.getElementById("mariah-dialog-panel");
-  if (!dock) return;
-
-  dock.hidden = !isVisible;
-  if (!isVisible) {
-    appState.mariah.isOpen = false;
-    if (panel) panel.hidden = true;
-  }
-}
-
 function mountMariahTheOptimistWidget() {
-  const avatarSrc = typeof MARIAH_AVATAR_IMG !== "undefined" ? MARIAH_AVATAR_IMG : "./assets/img/Gemini_Generated_Image_ge6d2wge6d2wge6d.jpeg";
+  const avatarSrc =
+    typeof MARIAH_AVATAR_IMG !== "undefined"
+      ? MARIAH_AVATAR_IMG
+      : "./assets/img/Gemini_Generated_Image_ge6d2wge6d2wge6d.jpeg";
 
   const dock = document.createElement("div");
   dock.className = "mariah-dock";
@@ -1017,8 +966,13 @@ function mountMariahTheOptimistWidget() {
   renderMariahRecommendations();
 }
 
-// 4.5 Eventi Extra e Tasto ESC Globale
 function initExtraEvents() {
+  // Apertura scheda Zhilla dal banner nelle Edizioni Limitate
+  const openZhillaBtn = dom.openZhillaModalBtn || document.getElementById("open-zhilla-modal-btn");
+  openZhillaBtn?.addEventListener("click", () => {
+    window.openProductModal("opt-11");
+  });
+
   dom.topPerfumesMarquee?.addEventListener("click", (event) => {
     const item = event.target.closest(".marquee-item");
     if (item?.dataset.marqueeId) {
@@ -1084,5 +1038,3 @@ function initApp() {
 }
 
 initApp();
-
-
