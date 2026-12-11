@@ -209,8 +209,8 @@ const companyProcessSteps = Object.freeze([
   },
   {
     step: "03",
-    title: "Flaconi Scultorei & Refill (-15%)",
-    description: "Ogni flacone richiama l'anima del profumo ed è pensato per durare: con le ricariche riduci il vetro nuovo e ottieni il 15% di sconto."
+    title: "Flaconi Scultorei & Refill (-25%)",
+    description: "Ogni flacone richiama l'anima del profumo ed è pensato per durare: con le ricariche riduci il vetro nuovo e ottieni il 25% di sconto."
   },
   {
     step: "04",
@@ -286,3 +286,4 @@ function getSurprisePerfume(excludeId = null) {
     message: chosen.surpriseReason || `Oggi ti consiglio ${chosen.nome} perché unisce ${chosen.noteTesta} e ${chosen.noteFondo}.`
   };
 }
+Visualizzazione di products.js.
