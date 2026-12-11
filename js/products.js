@@ -286,4 +286,3 @@ function getSurprisePerfume(excludeId = null) {
     message: chosen.surpriseReason || `Oggi ti consiglio ${chosen.nome} perché unisce ${chosen.noteTesta} e ${chosen.noteFondo}.`
   };
 }
-Visualizzazione di products.js.

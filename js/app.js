@@ -1470,4 +1470,3 @@ function initApp() {
 }
 
 initApp();
-Visualizzazione di app.js.
