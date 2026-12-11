@@ -200,6 +200,12 @@ function renderCatalog() {
   if (limitedBanner) {
     limitedBanner.hidden = appState.activeCategory !== "Edizioni Limitate";
   }
+ const collabBanner = document.getElementById("limited-collab-banner");
+  const collabBanner2 = document.getElementById("limited-collab-banner-2");
+  const isLimitedCategory = appState.activeCategory === "Edizioni Limitate";
+
+  if (collabBanner) collabBanner.hidden = !isLimitedCategory;
+  if (collabBanner2) collabBanner2.hidden = !isLimitedCategory;
 
   const list = getFilteredAndSortedPerfumes();
 
@@ -972,6 +978,12 @@ function initExtraEvents() {
   openZhillaBtn?.addEventListener("click", () => {
     window.openProductModal("opt-11");
   });
+  const openScorzaModalBtn = document.getElementById("open-scorza-modal-btn");
+if (openScorzaModalBtn) {
+  openScorzaModalBtn.addEventListener("click", () => {
+    openProductModal("opt-12");
+  });
+}
 
   dom.topPerfumesMarquee?.addEventListener("click", (event) => {
     const item = event.target.closest(".marquee-item");

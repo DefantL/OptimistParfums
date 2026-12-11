@@ -198,6 +198,23 @@ const perfumesCatalog = [
     noteFondo: "Sandalo Cremoso, Ambra Botanica",
     intensita: "4/5 — Magnetica e condivisa",
     ricaricabile: false
+  },
+  {
+    id: "opt-12",
+    nome: "Scorza Tecnica",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — Purezza agrumata & design",
+    immagineFlacone: `${IMG_BASE_PATH}Gemini_Generated_Image_pf4yu9pf4yu9pf4y.jpeg`,
+    immaginePaesaggio: `${IMG_BASE_PATH}Gemini_Generated_Image_pf4yu9pf4yu9pf4y.jpeg`,
+    coloreAccento: "#D4B83C",
+    prezzoBase: 92.00,
+    disponibilita: 8,
+    descrizione: "Edizione limitata dal profilo leggero ma sorprendentemente intenso, formulata con tecnologia botanica ambient-free a zero impatto e chiusa da un inconfondibile, avvolgente retrogusto materico di scorza e polpa di limone.",
+    noteTesta: "Scorza di Limone Gremolata, Bergamotto Trasparente",
+    noteCuore: "Accordo Minerale Ambient-Free, Foglia di Cedro",
+    noteFondo: "Polpa di Limone Candita, Legno Bianco Pulito",
+    intensita: "4/5 — Leggera all'apertura, forte sulla pelle",
+    ricaricabile: false
   }
 ];
 
