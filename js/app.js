@@ -22,6 +22,9 @@ const appState = {
   cart: [],
   toastTimeoutId: null,
 
+  promoDiscountRate: 0,
+  activePromoCode: "",
+
   mariah: {
     isOpen: false,
     mood: "giorno-fresco",
@@ -100,7 +103,19 @@ const dom = {
   howWeWorkSection: document.getElementById("how-we-work-section"),
   processStepsGrid: document.getElementById("process-steps-grid"),
   toastNotification: document.getElementById("toast-notification"),
-  toastMessage: document.getElementById("toast-message")
+  toastMessage: document.getElementById("toast-message"),
+
+  // Area 5: Newsletter & Codice Promo
+  newsletterForm: document.getElementById("newsletter-form"),
+  newsletterEmail: document.getElementById("newsletter-email"),
+  newsletterFeedback: document.getElementById("newsletter-feedback"),
+  copyPromoCode: document.getElementById("copy-promo-code"),
+  promoCodeInput: document.getElementById("promo-code-input"),
+  applyPromoBtn: document.getElementById("apply-promo-btn"),
+  promoStatusMsg: document.getElementById("promo-status-msg"),
+  promoDiscountRow: document.getElementById("promo-discount-row"),
+  activePromoLabel: document.getElementById("active-promo-label"),
+  cartDiscountAmount: document.getElementById("cart-discount-amount")
 };
 
 function escapeHtml(value) {
@@ -133,6 +148,10 @@ function renderRealisticBottleScene(perfume) {
   `;
 }
 
+// Filtra il catalogo completo confrontando la categoria selezionata e il testo digitato
+// dall'utente con nome, paesaggio, descrizione e note olfattive di ciascuna fragranza.
+// Infine applica l'ordinamento richiesto (per prezzo crescente/decrescente o alfabetico)
+// restituendo l'array pronto per essere renderizzato in pagina.
 function getFilteredAndSortedPerfumes() {
   const catalog = getCatalog();
   const q = appState.searchQuery.trim().toLowerCase();
@@ -239,6 +258,10 @@ function renderCatalog() {
     .join("");
 }
 
+// Collega i listener per i pulsanti di categoria, la barra di ricerca testuale,
+// il selettore di ordinamento e il tasto di reset dei filtri.
+// Ogni interazione aggiorna lo stato globale (appState) e richiama renderCatalog()
+// per aggiornare istantaneamente la griglia dei prodotti mostrati.
 function initCatalogEvents() {
   dom.categoryFilters?.addEventListener("click", (event) => {
     const btn = event.target.closest(".filter-btn");
@@ -479,6 +502,7 @@ function openCartDrawer() {
   dom.cartDrawer?.classList.add("open");
   dom.cartDrawer?.setAttribute("aria-hidden", "false");
   if (typeof triggerPerfumeSprayAnimation === "function") triggerPerfumeSprayAnimation();
+   dom.closeCartBtn?.focus();
 }
 
 function closeCartDrawer() {
@@ -576,9 +600,12 @@ function renderCart() {
   if (dom.cartBadge) dom.cartBadge.textContent = totalItemsCount;
 
   const subtotal = appState.cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
-  const hasFreeShipping = subtotal >= SHIPPING_FREE_LIMIT;
+  const discountAmount = Math.round(subtotal * appState.promoDiscountRate * 100) / 100;
+  const discountedSubtotal = Math.max(0, subtotal - discountAmount);
+
+  const hasFreeShipping = discountedSubtotal >= SHIPPING_FREE_LIMIT;
   const shippingCost = subtotal === 0 ? 0 : hasFreeShipping ? 0 : SHIPPING_STD_COST;
-  const finalTotal = subtotal + shippingCost;
+  const finalTotal = discountedSubtotal + shippingCost;
 
   const progressPercent = Math.min((subtotal / SHIPPING_FREE_LIMIT) * 100, 100);
   if (dom.shippingProgressBar) dom.shippingProgressBar.style.width = `${progressPercent}%`;
@@ -645,6 +672,15 @@ function renderCart() {
     })
     .join("");
 
+  if (dom.promoDiscountRow && dom.cartDiscountAmount) {
+    if (discountAmount > 0) {
+      dom.promoDiscountRow.hidden = false;
+      if (dom.activePromoLabel) dom.activePromoLabel.textContent = appState.activePromoCode;
+      dom.cartDiscountAmount.textContent = `-${formatPrice(discountAmount)}`;
+    } else {
+      dom.promoDiscountRow.hidden = true;
+    }
+  }
   if (dom.cartSubtotalEl) dom.cartSubtotalEl.textContent = formatPrice(subtotal);
   if (dom.cartShippingEl) dom.cartShippingEl.textContent = hasFreeShipping ? "Gratuita" : formatPrice(shippingCost);
   if (dom.cartTotalEl) dom.cartTotalEl.textContent = formatPrice(finalTotal);
@@ -653,7 +689,9 @@ function renderCart() {
     dom.cartFooter.hidden = false;
   }
 }
-
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim());
+}
 function validateCheckoutForm() {
   let isValid = true;
 
@@ -674,8 +712,7 @@ function validateCheckoutForm() {
     isValid = false;
   }
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailInput || !emailRegex.test(emailInput.value.trim())) {
+  if (!emailInput || !isValidEmail(emailInput.value)) {
     document.getElementById("err-email").textContent = "Inserisci un indirizzo email valido.";
     isValid = false;
   }
@@ -722,6 +759,11 @@ function handleCheckoutSubmit(event) {
     `;
   }
 
+
+  appState.promoDiscountRate = 0;
+  appState.activePromoCode = "";
+  if (dom.promoCodeInput) dom.promoCodeInput.value = "";
+  if (dom.promoStatusMsg) dom.promoStatusMsg.hidden = true;
   appState.cart = [];
   saveCartToStorage();
   renderCart();
@@ -1058,6 +1100,128 @@ function initExtraEvents() {
   });
 }
 
+// 4.6 Newsletter & Codice Sconto BENVENUTO10
+function applyPromoCode(rawCode) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  if (!dom.promoStatusMsg) return;
+
+  dom.promoStatusMsg.hidden = false;
+  if (code === "BENVENUTO10") {
+    appState.promoDiscountRate = 0.10;
+    appState.activePromoCode = "BENVENUTO10";
+    dom.promoStatusMsg.textContent = "✦ Codice BENVENUTO10 applicato (-10%)!";
+    dom.promoStatusMsg.classList.remove("error");
+    renderCart();
+  } else if (code === "") {
+    appState.promoDiscountRate = 0;
+    appState.activePromoCode = "";
+    dom.promoStatusMsg.hidden = true;
+    renderCart();
+  } else {
+    appState.promoDiscountRate = 0;
+    appState.activePromoCode = "";
+    dom.promoStatusMsg.textContent = "Codice non valido. Usa BENVENUTO10.";
+    dom.promoStatusMsg.classList.add("error");
+    renderCart();
+  }
+}
+
+function initNewsletterAndPromoEvents() {
+  dom.newsletterForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const email = dom.newsletterEmail?.value.trim() || "";
+
+    if (!isValidEmail(email)) {
+      showToast("Inserisci un indirizzo email valido per iscriverti.");
+      return;
+    }
+
+    localStorage.setItem("optimist_newsletter_subscribed", email);
+    if (dom.newsletterFeedback) dom.newsletterFeedback.hidden = false;
+    if (dom.promoCodeInput) dom.promoCodeInput.value = "BENVENUTO10";
+    applyPromoCode("BENVENUTO10");
+    showToast("✦ Iscrizione completata! Codice BENVENUTO10 attivo (-10%).");
+    dom.newsletterForm.reset();
+  });
+
+  dom.copyPromoCode?.addEventListener("click", () => {
+    navigator.clipboard?.writeText("BENVENUTO10");
+    showToast("Codice BENVENUTO10 copiato!");
+  });
+
+  dom.applyPromoBtn?.addEventListener("click", () => {
+    applyPromoCode(dom.promoCodeInput?.value);
+  });
+
+  dom.promoCodeInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      applyPromoCode(dom.promoCodeInput.value);
+    }
+  });
+}
+
+// 4.6 Newsletter & Codice Sconto BENVENUTO10
+function applyPromoCode(rawCode) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  if (!dom.promoStatusMsg) return;
+
+  dom.promoStatusMsg.hidden = false;
+  if (code === "BENVENUTO10") {
+    appState.promoDiscountRate = 0.10;
+    appState.activePromoCode = "BENVENUTO10";
+    dom.promoStatusMsg.textContent = "✦ Codice BENVENUTO10 applicato (-10%)!";
+    dom.promoStatusMsg.classList.remove("error");
+    renderCart();
+  } else if (code === "") {
+    appState.promoDiscountRate = 0;
+    appState.activePromoCode = "";
+    dom.promoStatusMsg.hidden = true;
+    renderCart();
+  } else {
+    appState.promoDiscountRate = 0;
+    appState.activePromoCode = "";
+    dom.promoStatusMsg.textContent = "Codice non valido. Usa BENVENUTO10.";
+    dom.promoStatusMsg.classList.add("error");
+    renderCart();
+  }
+}
+
+function initNewsletterAndPromoEvents() {
+  dom.newsletterForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const email = dom.newsletterEmail?.value.trim() || "";
+
+    if (!isValidEmail(email)) {
+      showToast("Inserisci un indirizzo email valido per iscriverti.");
+      return;
+    }
+
+    localStorage.setItem("optimist_newsletter_subscribed", email);
+    if (dom.newsletterFeedback) dom.newsletterFeedback.hidden = false;
+    if (dom.promoCodeInput) dom.promoCodeInput.value = "BENVENUTO10";
+    applyPromoCode("BENVENUTO10");
+    showToast("✦ Iscrizione completata! Codice BENVENUTO10 attivo (-10%).");
+    dom.newsletterForm.reset();
+  });
+
+  dom.copyPromoCode?.addEventListener("click", () => {
+    navigator.clipboard?.writeText("BENVENUTO10");
+    showToast("Codice BENVENUTO10 copiato!");
+  });
+
+  dom.applyPromoBtn?.addEventListener("click", () => {
+    applyPromoCode(dom.promoCodeInput?.value);
+  });
+
+  dom.promoCodeInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      applyPromoCode(dom.promoCodeInput.value);
+    }
+  });
+}
+
 // ==========================================
 // INIZIALIZZAZIONE APPLICAZIONE
 // ==========================================
@@ -1079,6 +1243,7 @@ function initApp() {
   renderTopMarquee();
   mountMariahTheOptimistWidget();
   initExtraEvents();
+  initNewsletterAndPromoEvents();
 }
 
 initApp();
