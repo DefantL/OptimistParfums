@@ -6,6 +6,8 @@
 const IMG_BASE_PATH = "./assets/img/";
 const FALLBACK_LANDSCAPE_IMG = `${IMG_BASE_PATH}image_56ac8b.png`;
 const MARIAH_AVATAR_IMG = `${IMG_BASE_PATH}Gemini_Generated_Image_ge6d2wge6d2wge6d.jpeg`;
+const DISCOVERY_SET_PRICE = 18.00;
+const DISCOVERY_SET_SLOTS = 3;
 
 const FREE_SHIPPING_THRESHOLD = 50;
 const STANDARD_SHIPPING_COST = 6;
@@ -27,7 +29,8 @@ const perfumesCatalog = [
     noteCuore: "Linfa di Betulla, Mughetto Selvatico",
     noteFondo: "Muschio Vegetale, Legno di Cedro",
     intensita: "3/5 — Fresca e avvolgente",
-    ricaricabile: true
+    ricaricabile: true,
+    surpriseReason: "Oggi ti consiglio Selva Bianca perché la linfa di betulla e la foglia di fico portano subito una freschezza limpida da mattino nel bosco."
   },
   {
     id: "opt-02",
@@ -44,7 +47,8 @@ const perfumesCatalog = [
     noteCuore: "Incenso Olibano, Labdano",
     noteFondo: "Ambra Botanica, Sandalo",
     intensita: "5/5 — Intensa e speziata",
-    ricaricabile: true
+    ricaricabile: true,
+    surpriseReason: "Oggi ti consiglio Canyon d'Ambra perché le sue stecche di cannella e l'incenso avvolgono la pelle come un tramonto caldo."
   },
   {
     id: "opt-03",
@@ -61,7 +65,8 @@ const perfumesCatalog = [
     noteCuore: "Fiori d'Arancio, Rosmarino Marino",
     noteFondo: "Legno di Ulivo, Sale Marino",
     intensita: "2/5 — Luminosa e solare",
-    ricaricabile: true
+    ricaricabile: true,
+    surpriseReason: "Oggi ti consiglio Costa di Zagara perché i fiori d'arancio e il rosmarino marino regalano subito energia solare."
   },
   {
     id: "opt-04",
@@ -78,7 +83,8 @@ const perfumesCatalog = [
     noteCuore: "Gelsomino Notturno, Felce Verde",
     noteFondo: "Vetiver Terroso, Patchouli Bio",
     intensita: "4/5 — Ipnotica e verde",
-    ricaricabile: true
+    ricaricabile: true,
+    surpriseReason: "Oggi ti consiglio Serra Notturna perché il gelsomino notturno e la felce bagnata creano un'atmosfera magnetica e intima."
   },
   {
     id: "opt-05",
@@ -95,7 +101,8 @@ const perfumesCatalog = [
     noteCuore: "Iris Pallida, Elicriso Selvatico",
     noteFondo: "Legno di Guaiaco, Vaniglia Grezza",
     intensita: "4/5 — Raffinata e minerale",
-    ricaricabile: false
+    ricaricabile: false,
+    surpriseReason: "Oggi ti consiglio Duna di Sale: è un'edizione limitata rara dove l'iris pallida incontra i cristalli delle saline al vento."
   },
   {
     id: "opt-06",
@@ -112,7 +119,8 @@ const perfumesCatalog = [
     noteCuore: "Balsamo d'Abete, Salvia Sclarea",
     noteFondo: "Cedro dell'Atlante, Muschio di Quercia",
     intensita: "4/5 — Balsamica e rigenerante",
-    ricaricabile: true
+    ricaricabile: true,
+    surpriseReason: "Oggi ti consiglio Resina Alpina perché il pino mugo e il balsamo d'abete portano l'aria pura dell'alta montagna."
   },
   {
     id: "opt-07",
@@ -129,7 +137,8 @@ const perfumesCatalog = [
     noteCuore: "Basilico Dolce, Tè Verde",
     noteFondo: "Vetiver Chiaro, Legno di Nocciolo",
     intensita: "2/5 — Frizzante e solare",
-    ricaricabile: true
+    ricaricabile: true,
+    surpriseReason: "Oggi ti consiglio Bergamotto Solare perché l'arancia rossa e il tè verde mettono subito di buon umore."
   },
   {
     id: "opt-08",
@@ -146,7 +155,8 @@ const perfumesCatalog = [
     noteCuore: "Legno di Cashmere, Nocciola Tostata",
     noteFondo: "Vetiver Affumicato, Fava Tonka",
     intensita: "5/5 — Calda e avvolgente",
-    ricaricabile: true
+    ricaricabile: true,
+    surpriseReason: "Oggi ti consiglio Radice d'Oro perché zenzero fresco, curcuma e legno di cashmere creano un abbraccio vellutato."
   },
   {
     id: "opt-09",
@@ -163,7 +173,8 @@ const perfumesCatalog = [
     noteCuore: "Camomilla Romana, Neroli",
     noteFondo: "Fieno Secco, Muschio Bianco Vegetale",
     intensita: "3/5 — Pulita e rilassante",
-    ricaricabile: true
+    ricaricabile: true,
+    surpriseReason: "Oggi ti consiglio Erba di Rugiada perché la camomilla romana e l'erba appena tagliata donano una calma immediata."
   },
   {
     id: "opt-10",
@@ -180,7 +191,8 @@ const perfumesCatalog = [
     noteCuore: "Rosa Damascena, Mirra",
     noteFondo: "Cacao Crudo, Legno Scuro",
     intensita: "5/5 — Misteriosa e avvolgente",
-    ricaricabile: false
+    ricaricabile: false,
+    surpriseReason: "Oggi ti consiglio Eclissi di Mirra: uno degli ultimi 5 flaconi con zafferano, rosa damascena e cacao crudo."
   }
 ];
 
@@ -197,13 +209,13 @@ const companyProcessSteps = Object.freeze([
   },
   {
     step: "03",
-    title: "Flaconi Scultorei & Refill (-15%)",
-    description: "Ogni flacone richiama l'anima del profumo ed è pensato per durare: con le ricariche riduci il vetro nuovo e ottieni il 15% di sconto."
+    title: "Flaconi Scultorei & Refill (-25%)",
+    description: "Ogni flacone richiama l'anima del profumo ed è pensato per durare: con le ricariche riduci il vetro nuovo e ottieni il 25% di sconto."
   },
   {
     step: "04",
-    title: "Produzione Misurata & Spedizione Pulita",
-    description: "Lavoriamo in lotti controllati con astucci in carta riciclata e spedizione gratuita per ordini superiori a 50 €."
+    title: "Discovery Set & Buono da 18 €",
+    description: "Prova 3 campioncini da 2 ml a casa tua e converti l'intero importo in uno sconto sul tuo flacone preferito."
   }
 ]);
 
@@ -212,7 +224,7 @@ const companyProcessSteps = Object.freeze([
    ========================================================================== */
 const MAX_MARIAH_RECOMMENDATIONS = 3;
 /** Calcola e restituisce i 3 profumi più affini alle preferenze selezionate su MariahTheOptimist */
-function getRecommendedPerfumes({ mood, noteFamily, intensityLevel, preferRefill }) {
+function getRecommendedPerfumes({ mood, occasion, noteFamily, intensityLevel, preferRefill }) {
   const scored = perfumesCatalog.map((perfume) => {
     let score = 0;
     const pool = `${perfume.categoria} ${perfume.paesaggio} ${perfume.descrizione} ${perfume.noteTesta} ${perfume.noteCuore} ${perfume.noteFondo}`.toLowerCase();
@@ -224,6 +236,16 @@ function getRecommendedPerfumes({ mood, noteFamily, intensityLevel, preferRefill
       score += 3;
     }
     if (mood === "natura-bosco" && (pool.includes("pino") || pool.includes("abete") || pool.includes("felc") || pool.includes("resina") || pool.includes("legno"))) {
+      score += 3;
+    }
+
+    if (occasion === "regalo" && (perfume.ricaricabile || perfume.categoria === "Edizioni Limitate")) {
+      score += 3;
+    }
+    if (occasion === "quotidiano" && (Number(perfume.intensita.charAt(0)) <= 3)) {
+      score += 3;
+    }
+    if (occasion === "serata-speciale" && (Number(perfume.intensita.charAt(0)) >= 4)) {
       score += 3;
     }
 
@@ -248,8 +270,19 @@ function getRecommendedPerfumes({ mood, noteFamily, intensityLevel, preferRefill
     return { perfume, score };
   });
 
+  const limit = typeof MAX_MARIAH_RECOMMENDATIONS !== "undefined" ? MAX_MARIAH_RECOMMENDATIONS : 3;
+
   return scored
     .sort((a, b) => b.score - a.score || a.perfume.prezzoBase - b.perfume.prezzoBase)
-    .slice(0, MAX_MARIAH_RECOMMENDATIONS)
+    .slice(0, limit)
     .map((entry) => entry.perfume);
+}
+
+function getSurprisePerfume(excludeId = null) {
+  const candidates = perfumesCatalog.filter((p) => p.id !== excludeId);
+  const chosen = candidates[Math.floor(Math.random() * candidates.length)] || perfumesCatalog[0];
+  return {
+    perfume: chosen,
+    message: chosen.surpriseReason || `Oggi ti consiglio ${chosen.nome} perché unisce ${chosen.noteTesta} e ${chosen.noteFondo}.`
+  };
 }

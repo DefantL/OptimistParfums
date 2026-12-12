@@ -706,6 +706,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .card-artwork-frame {
+  position: relative;
   width: 100%;
   height: 100%;
   max-width: 225px;
@@ -1913,6 +1914,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   gap: 0.9rem;
 }
 
+.mariah-intro-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
 .mariah-intro-msg {
   background: var(--bg-sand);
   border-radius: 14px;
@@ -1920,6 +1927,46 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   font-size: 0.84rem;
   color: var(--espresso);
   border-left: 3px solid var(--cinnamon);
+}
+
+.mariah-surprise-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--burgundy), var(--cinnamon));
+  color: var(--bg-ivory);
+  border: none;
+  border-radius: 999px;
+  padding: 0.55rem 0.95rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mariah-surprise-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(88, 24, 35, 0.24);
+}
+
+.mariah-surprise-result {
+  background: var(--bg-sand-soft);
+  border: 1px solid var(--cinnamon);
+  border-radius: 14px;
+  padding: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  animation: modalAppear 0.25s ease;
+}
+
+.mariah-surprise-result[hidden] {
+  display: none;
+}
+
+.mariah-surprise-quote {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--burgundy);
+  line-height: 1.38;
 }
 
 .mariah-step-group {
@@ -2056,6 +2103,304 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     max-width: 215px;
     padding: 0.55rem 0.75rem;
   }
+}
+
+/* ==========================================================================
+   15. BADGE DISPONIBILITÀ & URGENZA (EDIZIONI LIMITATE)
+   ========================================================================== */
+.stock-urgency-badge {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  text-align: center;
+  background: rgba(88, 24, 35, 0.92);
+  color: var(--bg-ivory);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 244, 238, 0.25);
+  box-shadow: 0 4px 12px rgba(38, 23, 21, 0.22);
+}
+
+.urgency-pill {
+  background: var(--burgundy);
+  color: var(--bg-ivory);
+  border-color: var(--burgundy);
+}
+
+/* ==========================================================================
+   17. DISCOVERY SET PERSONALIZZABILE (3×2 ML A 18 €)
+   ========================================================================== */
+.controls-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.discovery-cta-pill {
+  background: var(--burgundy);
+  color: var(--bg-ivory);
+  border: 1px solid var(--cinnamon);
+  padding: 0.55rem 1.05rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.discovery-cta-pill:hover {
+  background: var(--burgundy-dark);
+  transform: translateY(-2px);
+}
+
+.discovery-modal-card {
+  width: min(960px, 100%);
+}
+
+.discovery-modal-content {
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.discovery-slots-bar {
+  background: var(--bg-sand);
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.discovery-slots-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  flex: 1 1 500px;
+}
+
+.discovery-slot {
+  flex: 1 1 155px;
+  min-height: 58px;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.discovery-slot.empty {
+  background: var(--bg-ivory);
+  border: 1px dashed var(--border-warm);
+  color: var(--espresso-muted);
+  font-size: 0.78rem;
+}
+
+.slot-plus {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-sand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: var(--cinnamon);
+  flex-shrink: 0;
+}
+
+.discovery-slot.filled {
+  background: var(--bg-ivory);
+  border: 1px solid var(--cinnamon);
+}
+
+.discovery-slot.filled img {
+  width: 36px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.discovery-slot.filled small,
+.discovery-slot.empty small {
+  display: block;
+  font-size: 0.66rem;
+  color: var(--espresso-dim);
+}
+
+.discovery-slot.filled strong {
+  font-size: 0.82rem;
+  color: var(--burgundy);
+}
+
+.discovery-slot-remove {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--espresso-muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0.2rem;
+}
+
+.discovery-slot-remove:hover {
+  color: var(--danger);
+}
+
+.discovery-action-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+.discovery-counter-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sage);
+}
+
+.discovery-perfumes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.9rem;
+}
+
+.discovery-pick-card {
+  background: var(--bg-sand);
+  border: 1px solid var(--border-sand);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.discovery-pick-card.is-selected {
+  border-color: var(--cinnamon);
+  background: var(--bg-sand-soft);
+}
+
+.discovery-pick-img {
+  width: 100%;
+  height: 115px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.discovery-pick-cat {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sage);
+}
+
+.discovery-pick-info h4 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--burgundy);
+  line-height: 1.1;
+}
+
+.discovery-pick-info p {
+  font-size: 0.75rem;
+  color: var(--espresso-muted);
+}
+
+.discovery-pick-btn {
+  margin-top: auto;
+  background: var(--cinnamon);
+  color: var(--bg-ivory);
+  border: none;
+  border-radius: 999px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.discovery-pick-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.voucher-receipt-line {
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--border-warm);
+  color: var(--sage);
+}
+
+/* ==========================================================================
+   18. CARD SPECIALI IN GRIGLIA (DISCOVERY SET & GIFT CARD)
+   ========================================================================== */
+.special-grid-card {
+  border: 1.5px solid var(--border-warm);
+}
+
+.special-collage-frame {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 4px;
+  background: var(--bg-ivory);
+}
+
+.special-collage-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.gift-card-artwork {
+  background: linear-gradient(145deg, var(--burgundy), var(--burgundy-dark));
+  color: var(--bg-ivory);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1rem;
+  gap: 0.3rem;
+  border: 1px solid var(--cinnamon);
+}
+
+.gift-seal {
+  font-size: 1.5rem;
+  color: var(--cinnamon);
+}
+
+.gift-brand {
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  color: var(--bg-sand);
+}
+
+.gift-value {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  color: var(--bg-ivory);
+  line-height: 1.1;
+}
+
+.gift-motto {
+  font-size: 0.68rem;
+  font-style: italic;
+  color: var(--bg-sand);
+  margin-top: 0.2rem;
 }
 
 @media print {
