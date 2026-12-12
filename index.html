@@ -134,8 +134,8 @@
             type="search"
             id="search-input"
             class="control-input"
-            placeholder="Cerca profumo, paesaggio o nota (es. betulla, cannella, bergamotto)..."
-            aria-label="Cerca nel catalogo"
+            placeholder="Cerca per nome, paesaggio o nota (es. betulla, cannella)..."
+            aria-label="Cerca fragranza per nome, paesaggio o nota olfattiva"
           >
         </div>
 
@@ -189,6 +189,34 @@
   <div id="toast-notification" class="toast-box" role="status" aria-live="polite" hidden>
     <span id="toast-message">Fragranza aggiunta al carrello</span>
   </div>
+
+  <!-- SEZIONE NEWSLETTER & CODICE BENVENUTO10 -->
+  <section class="newsletter-section" aria-label="Iscrizione Newsletter">
+    <div class="container newsletter-box">
+      <div class="newsletter-text">
+        <span class="editorial-pill">CLUB BOTANICO OPTIMIST</span>
+        <h2>Iscriviti e ricevi il <em>10% di sconto</em></h2>
+        <p>Entra nella community ecologica di Optimist Parfums e sblocca subito il codice sconto sul tuo primo ordine.</p>
+      </div>
+
+      <form id="newsletter-form" class="newsletter-form" novalidate>
+        <input
+          type="email"
+          id="newsletter-email"
+          class="control-input"
+          placeholder="Inserisci la tua email..."
+          aria-label="Email per la newsletter"
+          required
+        >
+        <button type="submit" class="btn-primary">Iscriviti (-10%)</button>
+      </form>
+
+      <div id="newsletter-feedback" class="newsletter-feedback" hidden>
+        <span>✦ Iscrizione confermata! Usa questo codice nel carrello:</span>
+        <strong class="promo-code-badge" id="copy-promo-code" title="Clicca per copiare">BENVENUTO10</strong>
+      </div>
+    </div>
+  </section>
 
   <!-- FOOTER BORDEAUX -->
   <footer class="site-footer">
@@ -402,6 +430,22 @@
     </div>
 
     <div id="cart-footer" class="drawer-footer">
+      <div class="promo-code-box">
+        <input
+          type="text"
+          id="promo-code-input"
+          class="promo-input"
+          placeholder="Codice sconto (es. BENVENUTO10)"
+          aria-label="Codice promozionale"
+        >
+        <button type="button" id="apply-promo-btn" class="btn-outline">Applica</button>
+      </div>
+      <p id="promo-status-msg" class="promo-status-msg" hidden></p>
+
+      <div class="totals-row" id="promo-discount-row" hidden>
+        <span>Sconto (<span id="active-promo-label">BENVENUTO10</span> -10%)</span>
+        <span id="cart-discount-amount" class="discount-value">-0,00 €</span>
+      </div>
       <div class="totals-row">
         <span>Subtotale</span>
         <span id="cart-subtotal">0,00 €</span>
@@ -422,4 +466,4 @@
   <script src="js/app.js"></script>
 </body>
 </html>
-Visualizzazione di index.html.
+
