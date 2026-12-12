@@ -1,12 +1,10 @@
 /* ==========================================================================
    OPTIMIST PARFUMS — js/app.js
-   Interazione UI, catalogo, modale piramide olfattiva, carrello e funzioni extra
+   Interazione UI, catalogo (layout card arioso originale), modale piramide
+   olfattiva, Discovery Set, Gift Card, carrello, checkout e MariahTheOptimist
    Richiede: js/products.js caricato prima di questo file
    ========================================================================== */
 
-// ==========================================
-// 1. STATO APPLICAZIONE E RIFERIMENTI DOM
-// ==========================================
 const TOAST_DURATION_MS = 2400;
 
 const appState = {
@@ -19,12 +17,15 @@ const appState = {
   selectedMultiplier: 1,
   selectedBottleType: "Flacone Standard",
   selectedDiscount: 0,
+  selectedGiftAmount: 50,
 
   cart: [],
+  appliedPromoCode: null,
   toastTimeoutId: null,
 
   mariah: {
     isOpen: false,
+    occasion: "quotidiano",
     mood: "giorno-fresco",
     noteFamily: "",
     intensityLevel: 3,
@@ -41,30 +42,45 @@ const dom = {
   sortSelect: document.getElementById("sort-select"),
   resetFiltersBtn: document.getElementById("reset-filters-btn"),
   limitedCollabBanner: document.getElementById("limited-collab-banner"),
+  limitedCollabBanner2: document.getElementById("limited-collab-banner-2"),
+  limitedCollabBanner3: document.getElementById("limited-collab-banner-3"),
   openZhillaModalBtn: document.getElementById("open-zhilla-modal-btn"),
+  openScorzaModalBtn: document.getElementById("open-scorza-modal-btn"),
+  openSantucciModalBtn: document.getElementById("open-santucci-modal-btn"),
 
-  // Area 2: Modale Piramide Olfattiva
+  // Area 2: Modale Dettaglio
   productModal: document.getElementById("product-modal"),
   closeModalBtn: document.getElementById("close-modal-btn"),
   modalLandscapeBg: document.getElementById("modal-landscape-bg"),
   modalArtworkBox: document.getElementById("modal-artwork-box"),
   modalCategoryBadge: document.getElementById("modal-category-badge"),
   modalRefillBadge: document.getElementById("modal-refill-badge"),
+  modalStockBadge: document.getElementById("modal-stock-badge"),
   modalLandscapeLabel: document.getElementById("modal-landscape-label"),
   modalTitle: document.getElementById("modal-title"),
   modalDesc: document.getElementById("modal-desc"),
+  modalIntensityBox: document.getElementById("modal-intensity-box"),
   modalIntensity: document.getElementById("modal-intensity"),
   olfactoryPyramid: document.getElementById("olfactory-pyramid"),
   modalNoteTop: document.getElementById("modal-note-top"),
   modalNoteHeart: document.getElementById("modal-note-heart"),
   modalNoteBase: document.getElementById("modal-note-base"),
+  discoverySetSection: document.getElementById("discovery-set-section"),
+  dsVial1: document.getElementById("ds-vial-1"),
+  dsVial2: document.getElementById("ds-vial-2"),
+  dsVial3: document.getElementById("ds-vial-3"),
+  giftcardSection: document.getElementById("giftcard-section"),
+  giftcardAmountSelector: document.getElementById("giftcard-amount-selector"),
+  giftRecipientName: document.getElementById("gift-recipient-name"),
+  sizeConfigSection: document.getElementById("size-config-section"),
   sizeSelector: document.getElementById("size-selector"),
+  bottleTypeSection: document.getElementById("bottle-type-section"),
   bottleSelector: document.getElementById("bottle-selector"),
   refillOptionBtn: document.getElementById("refill-option-btn"),
   modalPrice: document.getElementById("modal-price"),
   modalAddBtn: document.getElementById("modal-add-btn"),
 
-  // Area 3: Carrello & Checkout
+  // Area 3: Carrello, Codici Sconto & Checkout
   openCartBtn: document.getElementById("open-cart-btn"),
   closeCartBtn: document.getElementById("close-cart-btn"),
   clearCartBtn: document.getElementById("clear-cart-btn"),
@@ -78,7 +94,13 @@ const dom = {
   cartItemsView: document.getElementById("cart-items-view"),
   cartItemsList: document.getElementById("cart-items-list"),
   cartFooter: document.getElementById("cart-footer"),
+  promoCodeInput: document.getElementById("promo-code-input"),
+  applyPromoBtn: document.getElementById("apply-promo-btn"),
+  promoFeedbackMsg: document.getElementById("promo-feedback-msg"),
   cartSubtotalEl: document.getElementById("cart-subtotal"),
+  cartDiscountRow: document.getElementById("cart-discount-row"),
+  appliedPromoLabel: document.getElementById("applied-promo-label"),
+  cartDiscountAmount: document.getElementById("cart-discount-amount"),
   cartShippingEl: document.getElementById("cart-shipping"),
   cartTotalEl: document.getElementById("cart-total"),
   goToCheckoutBtn: document.getElementById("go-to-checkout-btn"),
@@ -90,7 +112,7 @@ const dom = {
   orderReceiptBox: document.getElementById("order-receipt-box"),
   continueShoppingBtn: document.getElementById("continue-shopping-btn"),
 
-  // Area 4: Extra (Marquee, Viste Azienda, Toast)
+  // Area 4: Extra (Marquee, Viste Azienda, Newsletter, Toast)
   topPerfumesMarquee: document.getElementById("top-perfumes-marquee"),
   navCatalogBtn: document.getElementById("nav-catalog-btn"),
   navHowWeWorkBtn: document.getElementById("nav-how-we-work-btn"),
@@ -102,6 +124,9 @@ const dom = {
   catalogSection: document.getElementById("catalogo-section"),
   howWeWorkSection: document.getElementById("how-we-work-section"),
   processStepsGrid: document.getElementById("process-steps-grid"),
+  newsletterForm: document.getElementById("newsletter-form"),
+  newsletterEmail: document.getElementById("newsletter-email"),
+  newsletterFeedback: document.getElementById("newsletter-feedback"),
   toastNotification: document.getElementById("toast-notification"),
   toastMessage: document.getElementById("toast-message")
 };
@@ -136,31 +161,32 @@ function renderRealisticBottleScene(perfume) {
   const imgSrc = escapeHtml(perfume.immagineFlacone || getFallbackImg());
   const fallbackSrc = escapeHtml(getFallbackImg());
   const altText = escapeHtml(`${perfume.nome} - ${perfume.paesaggio}`);
-  const accent = escapeHtml(perfume.coloreAccento || "#581823");
 
   return `
-    <div class="bottle-scene" style="--accent-color: ${accent};">
-      <img
-        src="${imgSrc}"
-        alt="${altText}"
-        class="bottle-photo"
-        loading="lazy"
-        onerror="this.onerror=null;this.src='${fallbackSrc}';"
-      >
-    </div>
+    <img
+      src="${imgSrc}"
+      alt="${altText}"
+      class="bottle-real-photo"
+      loading="lazy"
+      onerror="this.onerror=null;this.src='${fallbackSrc}';"
+    >
   `;
 }
 
 // ==========================================
 // 1. CATALOGO, RICERCA E FILTRI
 // ==========================================
+const SPECIAL_COLLAB_IDS = ["opt-11", "opt-12", "opt-13"];
+
 function getFilteredAndSortedPerfumes() {
   const query = appState.searchQuery.trim().toLowerCase();
 
   const filtered = getCatalog().filter((perfume) => {
     const matchesCategory =
       appState.activeCategory === "Tutte" ||
-      perfume.categoria === appState.activeCategory;
+      (appState.activeCategory === "Collaborazioni Speciali"
+        ? SPECIAL_COLLAB_IDS.includes(perfume.id)
+        : perfume.categoria === appState.activeCategory);
 
     if (!matchesCategory) return false;
     if (!query) return true;
@@ -195,19 +221,15 @@ function getFilteredAndSortedPerfumes() {
 function renderCatalog() {
   if (!dom.productsGrid) return;
 
-  // Mostra il banner speciale Zhilla solo nella sezione "Edizioni Limitate"
-  const limitedBanner = dom.limitedCollabBanner || document.getElementById("limited-collab-banner");
-  if (limitedBanner) {
-    limitedBanner.hidden = appState.activeCategory !== "Edizioni Limitate";
-  }
- const collabBanner = document.getElementById("limited-collab-banner");
-  const collabBanner2 = document.getElementById("limited-collab-banner-2");
-  const collabBanner3 = document.getElementById("limited-collab-banner-3");
-  const isLimitedCategory = appState.activeCategory === "Edizioni Limitate";
+  // Mostra i 3 banner grandi solo nella nuova tab "Collaborazioni Speciali"
+  const isSpecialCollabCategory = appState.activeCategory === "Collaborazioni Speciali";
+  const banner1 = dom.limitedCollabBanner || document.getElementById("limited-collab-banner");
+  const banner2 = dom.limitedCollabBanner2 || document.getElementById("limited-collab-banner-2");
+  const banner3 = dom.limitedCollabBanner3 || document.getElementById("limited-collab-banner-3");
 
-  if (collabBanner) collabBanner.hidden = !isLimitedCategory;
-  if (collabBanner2) collabBanner2.hidden = !isLimitedCategory;
-  if (collabBanner3) collabBanner3.hidden = !isLimitedCategory
+  if (banner1) banner1.hidden = !isSpecialCollabCategory;
+  if (banner2) banner2.hidden = !isSpecialCollabCategory;
+  if (banner3) banner3.hidden = !isSpecialCollabCategory;
 
   const list = getFilteredAndSortedPerfumes();
 
@@ -232,38 +254,60 @@ function renderCatalog() {
 
   dom.productsGrid.innerHTML = list
     .map((perfume) => {
-      const isCollab = ["opt-11", "opt-12", "opt-13"].includes(perfume.id);
-      const badgeText = isCollab
+      const isCollab = SPECIAL_COLLAB_IDS.includes(perfume.id);
+      const isSpecialKit = Boolean(perfume.isDiscoverySet || perfume.isGiftCard);
+      const accent = escapeHtml(perfume.coloreAccento || "#B5623A");
+
+      const rightTagClass = perfume.ricaricabile
+        ? "tag-chip tag-refill"
+        : "tag-chip tag-collab";
+
+      const rightTagText = isCollab
         ? "✦ Special Collab"
-        : perfume.ricaricabile
-          ? "♻ Refill -15%"
-          : "✦ Ed. Numerata";
+        : perfume.isDiscoverySet
+          ? "✦ 3×2 ml"
+          : perfume.isGiftCard
+            ? "✦ Regalo"
+            : perfume.ricaricabile
+              ? "♻ Refill"
+              : "✦ Ed. Limitata";
+
+      const notesSummary = isSpecialKit
+        ? escapeHtml(perfume.noteTesta)
+        : escapeHtml(`${perfume.noteTesta}, ${perfume.noteCuore}`);
+
+      const priceSuffix = perfume.isDiscoverySet
+        ? "/ 3×2 ml"
+        : perfume.isGiftCard
+          ? "/ buono"
+          : "/ 50 ml";
+
+      const primaryBtnLabel = isSpecialKit ? "Personalizza" : "Acquista";
 
       return `
-        <article class="product-card ${isCollab ? "product-card-collab" : ""}" data-id="${escapeHtml(perfume.id)}">
+        <article class="product-card ${isCollab ? "product-card-collab" : ""} ${isSpecialKit ? "product-card-special" : ""}" style="--card-accent: ${accent};" data-id="${escapeHtml(perfume.id)}">
           <div class="card-media" data-open-id="${escapeHtml(perfume.id)}">
-            ${renderRealisticBottleScene(perfume)}
-            <span class="card-badge">${escapeHtml(perfume.categoria)}</span>
-            <span class="card-refill-tag">${badgeText}</span>
+            <div class="card-top-tags">
+              <span class="tag-chip">${escapeHtml(perfume.categoria)}</span>
+              <span class="${rightTagClass}">${rightTagText}</span>
+            </div>
+            <div class="card-artwork-frame">
+              ${renderRealisticBottleScene(perfume)}
+            </div>
           </div>
 
           <div class="card-body">
-            <p class="card-landscape">${escapeHtml(perfume.paesaggio)}</p>
+            <p class="card-landscape-name">${escapeHtml(perfume.paesaggio)}</p>
             <h3 class="card-title">${escapeHtml(perfume.nome)}</h3>
-            <p class="card-desc">${escapeHtml(perfume.descrizione)}</p>
-
-            <div class="card-notes-preview">
-              <strong>Note chiave:</strong> ${escapeHtml(perfume.noteTesta)}
-            </div>
+            <p class="card-notes-preview">
+              <strong>Note:</strong> ${notesSummary}
+            </p>
 
             <div class="card-footer">
-              <div class="card-price">
-                <span class="price-from">50 ml</span>
-                <strong>${formatPrice(perfume.prezzoBase)}</strong>
-              </div>
+              <span class="card-price">${formatPrice(perfume.prezzoBase)} <small>${priceSuffix}</small></span>
               <div class="card-actions">
-                <button type="button" class="btn-outline" data-open-id="${escapeHtml(perfume.id)}">Dettagli</button>
-                <button type="button" class="btn-primary" data-quick-buy="${escapeHtml(perfume.id)}">Acquista</button>
+                <button type="button" class="btn-outline" data-open-id="${escapeHtml(perfume.id)}">Scopri</button>
+                <button type="button" class="btn-primary" ${isSpecialKit ? `data-open-id="${escapeHtml(perfume.id)}"` : `data-quick-buy="${escapeHtml(perfume.id)}"`}>${primaryBtnLabel}</button>
               </div>
             </div>
           </div>
@@ -327,16 +371,45 @@ function initCatalogEvents() {
     const buyBtn = event.target.closest("[data-quick-buy]");
     if (buyBtn?.dataset.quickBuy) {
       window.addToCart(buyBtn.dataset.quickBuy, 50, "Flacone Standard", null, true);
+      return;
+    }
+
+    const card = event.target.closest(".product-card");
+    if (card?.dataset.id) {
+      window.openProductModal(card.dataset.id);
     }
   });
 }
 
 // ==========================================
-// 2. MODALE DETTAGLIO PRODOTTO & PIRAMIDE OLFATTIVA
+// 2. MODALE DETTAGLIO PRODOTTO, DISCOVERY SET & GIFT CARD
 // ==========================================
+function populateDiscoverySetSelectors() {
+  const wearablePerfumes = getCatalog().filter((p) => !p.isDiscoverySet && !p.isGiftCard);
+  const optionsHtml = wearablePerfumes
+    .map((p) => `<option value="${escapeHtml(p.nome)}">${escapeHtml(p.nome)} (${escapeHtml(p.categoria)})</option>`)
+    .join("");
+
+  [dom.dsVial1, dom.dsVial2, dom.dsVial3].forEach((selectEl, idx) => {
+    if (!selectEl) return;
+    selectEl.innerHTML = optionsHtml;
+    if (wearablePerfumes[idx]) {
+      selectEl.value = wearablePerfumes[idx].nome;
+    }
+  });
+}
+
 function calculateSelectedPrice() {
   const perfume = appState.currentModalPerfume;
   if (!perfume) return 0;
+
+  if (perfume.isDiscoverySet) {
+    return perfume.prezzoBase;
+  }
+
+  if (perfume.isGiftCard) {
+    return Number(appState.selectedGiftAmount) || 50;
+  }
 
   const sizePrice = perfume.prezzoBase * appState.selectedMultiplier;
   const finalPrice = sizePrice * (1 - appState.selectedDiscount);
@@ -357,6 +430,11 @@ window.openProductModal = function openProductModal(perfumeId) {
   appState.selectedMultiplier = 1;
   appState.selectedBottleType = "Flacone Standard";
   appState.selectedDiscount = 0;
+  appState.selectedGiftAmount = 50;
+
+  const isDiscovery = Boolean(perfume.isDiscoverySet);
+  const isGift = Boolean(perfume.isGiftCard);
+  const isStandardPerfume = !isDiscovery && !isGift;
 
   if (dom.modalLandscapeBg) {
     dom.modalLandscapeBg.style.backgroundImage = `url("${perfume.immaginePaesaggio || getFallbackImg()}")`;
@@ -366,10 +444,24 @@ window.openProductModal = function openProductModal(perfumeId) {
   }
   if (dom.modalCategoryBadge) dom.modalCategoryBadge.textContent = perfume.categoria;
   if (dom.modalRefillBadge) {
-    dom.modalRefillBadge.textContent = perfume.ricaricabile
-      ? "♻ Refill disponibile (-15%)"
-      : "✦ Edizione Limitata Numerata";
+    dom.modalRefillBadge.textContent = isDiscovery
+      ? "✦ 3×2 ml Personalizzabile"
+      : isGift
+        ? "✦ Valida 12 mesi"
+        : perfume.ricaricabile
+          ? "♻ Refill disponibile (-25%)"
+          : "✦ Edizione Limitata Numerata";
   }
+
+  if (dom.modalStockBadge) {
+    if (isStandardPerfume && Number(perfume.disponibilita) <= 10) {
+      dom.modalStockBadge.textContent = `Solo ${perfume.disponibilita} flaconi rimasti`;
+      dom.modalStockBadge.hidden = false;
+    } else {
+      dom.modalStockBadge.hidden = true;
+    }
+  }
+
   if (dom.modalLandscapeLabel) dom.modalLandscapeLabel.textContent = perfume.paesaggio;
   if (dom.modalTitle) dom.modalTitle.textContent = perfume.nome;
   if (dom.modalDesc) dom.modalDesc.textContent = perfume.descrizione;
@@ -378,12 +470,26 @@ window.openProductModal = function openProductModal(perfumeId) {
   if (dom.modalNoteHeart) dom.modalNoteHeart.textContent = perfume.noteCuore;
   if (dom.modalNoteBase) dom.modalNoteBase.textContent = perfume.noteFondo;
 
-  // Reset selezione formato a 50 ml
+  if (dom.discoverySetSection) dom.discoverySetSection.hidden = !isDiscovery;
+  if (dom.giftcardSection) dom.giftcardSection.hidden = !isGift;
+  if (dom.sizeConfigSection) dom.sizeConfigSection.hidden = !isStandardPerfume;
+  if (dom.bottleTypeSection) dom.bottleTypeSection.hidden = !isStandardPerfume;
+
+  if (isDiscovery) {
+    populateDiscoverySetSelectors();
+  }
+
+  if (isGift) {
+    if (dom.giftRecipientName) dom.giftRecipientName.value = "";
+    dom.giftcardAmountSelector?.querySelectorAll(".opt-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.giftAmount === "50");
+    });
+  }
+
   dom.sizeSelector?.querySelectorAll(".opt-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.size === "50");
   });
 
-  // Reset selezione confezione
   dom.bottleSelector?.querySelectorAll(".opt-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.type === "Flacone Standard");
   });
@@ -441,11 +547,44 @@ function initModalEvents() {
     updateModalPriceDisplay();
   });
 
+  dom.giftcardAmountSelector?.addEventListener("click", (event) => {
+    const btn = event.target.closest(".opt-btn");
+    if (!btn) return;
+
+    appState.selectedGiftAmount = Number(btn.dataset.giftAmount) || 50;
+    dom.giftcardAmountSelector.querySelectorAll(".opt-btn").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+    });
+
+    updateModalPriceDisplay();
+  });
+
   dom.modalAddBtn?.addEventListener("click", () => {
     const perfume = appState.currentModalPerfume;
     if (!perfume) return;
 
     const unitPrice = calculateSelectedPrice();
+
+    if (perfume.isDiscoverySet) {
+      const f1 = dom.dsVial1?.value || "Selva Bianca";
+      const f2 = dom.dsVial2?.value || "Canyon d'Ambra";
+      const f3 = dom.dsVial3?.value || "Costa di Zagara";
+      const customLabel = `3×2ml: ${f1}, ${f2}, ${f3}`;
+      window.addToCart(perfume.id, 6, customLabel, unitPrice, true);
+      closeProductModal();
+      return;
+    }
+
+    if (perfume.isGiftCard) {
+      const recipient = dom.giftRecipientName?.value.trim();
+      const customLabel = recipient
+        ? `Valore ${unitPrice} € • Per: ${recipient}`
+        : `Valore ${unitPrice} € • Digitale`;
+      window.addToCart(perfume.id, 1, customLabel, unitPrice, true);
+      closeProductModal();
+      return;
+    }
+
     window.addToCart(
       perfume.id,
       appState.selectedSize,
@@ -458,7 +597,7 @@ function initModalEvents() {
 }
 
 // ==========================================
-// 3. CARRELLO, STORAGE E CHECKOUT
+// 3. CARRELLO, CODICI SCONTO, STORAGE E CHECKOUT
 // ==========================================
 function loadCartFromStorage() {
   try {
@@ -517,7 +656,8 @@ window.addToCart = function addToCart(
   if (!perfume) return;
 
   const mult = size === 30 ? 0.72 : size === 100 ? 1.65 : 1;
-  const discount = bottleType.includes("Refill") ? 0.15 : 0;
+  const refillRate = typeof REFILL_DISCOUNT_RATE !== "undefined" ? REFILL_DISCOUNT_RATE : 0.25;
+  const discount = bottleType.includes("Refill") ? refillRate : 0;
   const computedPrice =
     customUnitPrice !== null
       ? customUnitPrice
@@ -536,6 +676,7 @@ window.addToCart = function addToCart(
       immagine: perfume.immagineFlacone,
       size,
       bottleType,
+      isSpecialKit: Boolean(perfume.isDiscoverySet || perfume.isGiftCard),
       unitPrice: computedPrice,
       qty: 1
     });
@@ -543,7 +684,9 @@ window.addToCart = function addToCart(
 
   saveCartToStorage();
   renderCart();
-  showToast(`${perfume.nome} (${size} ml) aggiunto al carrello`);
+
+  const toastSuffix = perfume.isDiscoverySet || perfume.isGiftCard ? "" : ` (${size} ml)`;
+  showToast(`${perfume.nome}${toastSuffix} aggiunto al carrello`);
 
   if (openDrawerAfter) {
     openCartDrawer();
@@ -555,29 +698,49 @@ function renderCart() {
   const totalQty = appState.cart.reduce((sum, item) => sum + item.qty, 0);
   const subtotal = appState.cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
 
+  let discountAmount = 0;
+  if (appState.appliedPromoCode && typeof VALID_PROMO_CODES !== "undefined") {
+    const promo = VALID_PROMO_CODES[appState.appliedPromoCode];
+    if (promo && subtotal > 0) {
+      discountAmount = Math.round(subtotal * promo.discount * 100) / 100;
+    }
+  }
+
+  const discountedSubtotal = Math.max(0, subtotal - discountAmount);
+
   const freeThreshold =
     typeof FREE_SHIPPING_THRESHOLD !== "undefined" ? FREE_SHIPPING_THRESHOLD : 50;
   const stdShipping =
     typeof STANDARD_SHIPPING_COST !== "undefined" ? STANDARD_SHIPPING_COST : 6;
 
-  const shipping = subtotal === 0 || subtotal >= freeThreshold ? 0 : stdShipping;
-  const total = subtotal + shipping;
+  const shipping = discountedSubtotal === 0 || discountedSubtotal >= freeThreshold ? 0 : stdShipping;
+  const total = discountedSubtotal + shipping;
 
   if (dom.cartBadge) dom.cartBadge.textContent = String(totalQty);
   if (dom.cartSubtotalEl) dom.cartSubtotalEl.textContent = formatPrice(subtotal);
+
+  if (dom.cartDiscountRow && dom.cartDiscountAmount && dom.appliedPromoLabel) {
+    if (discountAmount > 0 && appState.appliedPromoCode) {
+      dom.cartDiscountRow.hidden = false;
+      dom.appliedPromoLabel.textContent = appState.appliedPromoCode;
+      dom.cartDiscountAmount.textContent = `-${formatPrice(discountAmount)}`;
+    } else {
+      dom.cartDiscountRow.hidden = true;
+    }
+  }
+
   if (dom.cartShippingEl) {
-    dom.cartShippingEl.textContent = shipping === 0 && subtotal > 0 ? "Gratuita" : formatPrice(shipping);
+    dom.cartShippingEl.textContent = shipping === 0 && discountedSubtotal > 0 ? "Gratuita" : formatPrice(shipping);
   }
   if (dom.cartTotalEl) dom.cartTotalEl.textContent = formatPrice(total);
 
-  // Barra progresso spedizione gratuita
   if (dom.shippingMessage && dom.shippingProgressBar) {
-    if (subtotal >= freeThreshold) {
+    if (discountedSubtotal >= freeThreshold) {
       dom.shippingMessage.textContent = "✦ Hai ottenuto la spedizione gratuita carbon-neutral!";
       dom.shippingProgressBar.style.width = "100%";
     } else {
-      const remaining = freeThreshold - subtotal;
-      const pct = Math.min(100, Math.round((subtotal / freeThreshold) * 100));
+      const remaining = freeThreshold - discountedSubtotal;
+      const pct = Math.min(100, Math.round((discountedSubtotal / freeThreshold) * 100));
       dom.shippingMessage.textContent = `Aggiungi ${formatPrice(remaining)} per la spedizione gratuita`;
       dom.shippingProgressBar.style.width = `${pct}%`;
     }
@@ -601,8 +764,12 @@ function renderCart() {
   }
 
   dom.cartItemsList.innerHTML = appState.cart
-    .map(
-      (item) => `
+    .map((item) => {
+      const metaLabel = item.isSpecialKit
+        ? escapeHtml(item.bottleType)
+        : `${item.size} ml • ${escapeHtml(item.bottleType)}`;
+
+      return `
         <div class="cart-item-row" data-key="${escapeHtml(item.key)}">
           <img
             src="${escapeHtml(item.immagine || getFallbackImg())}"
@@ -612,7 +779,7 @@ function renderCart() {
           >
           <div class="cart-item-details">
             <h4>${escapeHtml(item.nome)}</h4>
-            <p>${item.size} ml • ${escapeHtml(item.bottleType)}</p>
+            <p>${metaLabel}</p>
             <strong>${formatPrice(item.unitPrice * item.qty)}</strong>
           </div>
           <div class="cart-item-controls">
@@ -622,8 +789,8 @@ function renderCart() {
             <button type="button" class="remove-item-btn" data-remove-key="${escapeHtml(item.key)}" aria-label="Rimuovi articolo">✕</button>
           </div>
         </div>
-      `
-    )
+      `;
+    })
     .join("");
 }
 
@@ -634,9 +801,38 @@ function initCartEvents() {
 
   dom.clearCartBtn?.addEventListener("click", () => {
     appState.cart = [];
+    appState.appliedPromoCode = null;
+    if (dom.promoCodeInput) dom.promoCodeInput.value = "";
+    if (dom.promoFeedbackMsg) dom.promoFeedbackMsg.hidden = true;
     saveCartToStorage();
     renderCart();
     showCartStep("items");
+  });
+
+  dom.applyPromoBtn?.addEventListener("click", () => {
+    const code = (dom.promoCodeInput?.value || "").trim().toUpperCase();
+    if (!dom.promoFeedbackMsg) return;
+
+    if (!code) {
+      dom.promoFeedbackMsg.textContent = "Inserisci un codice sconto.";
+      dom.promoFeedbackMsg.classList.add("is-error");
+      dom.promoFeedbackMsg.hidden = false;
+      return;
+    }
+
+    if (typeof VALID_PROMO_CODES !== "undefined" && VALID_PROMO_CODES[code]) {
+      appState.appliedPromoCode = code;
+      dom.promoFeedbackMsg.textContent = `✦ ${VALID_PROMO_CODES[code].label} applicato!`;
+      dom.promoFeedbackMsg.classList.remove("is-error");
+      dom.promoFeedbackMsg.hidden = false;
+      renderCart();
+    } else {
+      appState.appliedPromoCode = null;
+      dom.promoFeedbackMsg.textContent = "Codice non valido. Prova BENVENUTO10.";
+      dom.promoFeedbackMsg.classList.add("is-error");
+      dom.promoFeedbackMsg.hidden = false;
+      renderCart();
+    }
   });
 
   dom.cartItemsList?.addEventListener("click", (event) => {
@@ -706,8 +902,17 @@ function initCartEvents() {
     if (!isValid) return;
 
     const orderItemsHtml = appState.cart
-      .map((item) => `<div>• ${escapeHtml(item.nome)} (${item.size} ml, ${escapeHtml(item.bottleType)}) × ${item.qty}</div>`)
+      .map((item) => {
+        const desc = item.isSpecialKit
+          ? escapeHtml(item.bottleType)
+          : `${item.size} ml, ${escapeHtml(item.bottleType)}`;
+        return `<div>• ${escapeHtml(item.nome)} (${desc}) × ${item.qty}</div>`;
+      })
       .join("");
+
+    const promoNote = appState.appliedPromoCode
+      ? `<div><small>Codice sconto applicato: ${escapeHtml(appState.appliedPromoCode)}</small></div>`
+      : "";
 
     if (dom.orderSummaryText) {
       dom.orderSummaryText.textContent = `Grazie ${name}, il tuo ordine è stato registrato e verrà spedito a ${address} (${cap}).`;
@@ -716,10 +921,14 @@ function initCartEvents() {
       dom.orderReceiptBox.innerHTML = `
         <strong>Riepilogo ordine (${escapeHtml(payment)}):</strong>
         ${orderItemsHtml}
+        ${promoNote}
       `;
     }
 
     appState.cart = [];
+    appState.appliedPromoCode = null;
+    if (dom.promoCodeInput) dom.promoCodeInput.value = "";
+    if (dom.promoFeedbackMsg) dom.promoFeedbackMsg.hidden = true;
     saveCartToStorage();
     renderCart();
     dom.checkoutForm.reset();
@@ -734,7 +943,7 @@ function initCartEvents() {
 }
 
 // ==========================================
-// 4. EXTRA (TOAST, MARQUEE, VISTE AZIENDA, MARIAH)
+// 4. EXTRA (TOAST, MARQUEE, VISTE AZIENDA, NEWSLETTER, MARIAH)
 // ==========================================
 function showToast(text) {
   if (!dom.toastNotification || !dom.toastMessage) return;
@@ -756,7 +965,7 @@ function triggerPerfumeSprayAnimation() {
 
 function renderTopMarquee() {
   if (!dom.topPerfumesMarquee) return;
-  const catalog = getCatalog();
+  const catalog = getCatalog().filter((p) => !p.isDiscoverySet && !p.isGiftCard);
   const doubledList = [...catalog, ...catalog];
 
   dom.topPerfumesMarquee.innerHTML = doubledList
@@ -828,11 +1037,23 @@ function mountMariahTheOptimistWidget() {
 
       <div class="mariah-panel-body">
         <p class="mariah-intro-msg">
-          Ciao! Sono <strong>MariahTheOptimist</strong>. Dimmi che atmosfera cerchi e ti scelgo i 3 profumi più adatti a te!
+          Ciao! Sono <strong>MariahTheOptimist</strong>. Scegli l'occasione e le note che ami, oppure lasciati ispirare!
         </p>
 
+        <button type="button" id="mariah-surprise-btn" class="mariah-surprise-btn">✨ Sorprendimi con una fragranza</button>
+
         <div class="mariah-step-group">
-          <span class="mariah-step-label">1. Momento / Mood</span>
+          <span class="mariah-step-label">1. Occasione</span>
+          <div class="mariah-chip-row" id="mariah-occasion-group">
+            <button type="button" class="mariah-choice-btn active" data-occasion="quotidiano">Ogni giorno</button>
+            <button type="button" class="mariah-choice-btn" data-occasion="lavoro">Ufficio &amp; Focus</button>
+            <button type="button" class="mariah-choice-btn" data-occasion="serata">Serata Speciale</button>
+            <button type="button" class="mariah-choice-btn" data-occasion="regalo">Idea Regalo</button>
+          </div>
+        </div>
+
+        <div class="mariah-step-group">
+          <span class="mariah-step-label">2. Momento / Mood</span>
           <div class="mariah-chip-row" id="mariah-mood-group">
             <button type="button" class="mariah-choice-btn active" data-mood="giorno-fresco">Giorno &amp; Fresco</button>
             <button type="button" class="mariah-choice-btn" data-mood="sera-calda">Sera &amp; Speziato</button>
@@ -841,7 +1062,7 @@ function mountMariahTheOptimistWidget() {
         </div>
 
         <div class="mariah-step-group">
-          <span class="mariah-step-label">2. Famiglia o nota preferita</span>
+          <span class="mariah-step-label">3. Famiglia o nota preferita</span>
           <div class="mariah-chip-row" id="mariah-note-group">
             <button type="button" class="mariah-choice-btn active" data-note="">Qualsiasi</button>
             <button type="button" class="mariah-choice-btn" data-note="Agrumati">Agrumi</button>
@@ -852,7 +1073,7 @@ function mountMariahTheOptimistWidget() {
         </div>
 
         <div class="mariah-step-group">
-          <span class="mariah-step-label">3. Intensità desiderata</span>
+          <span class="mariah-step-label">4. Intensità desiderata</span>
           <div class="mariah-chip-row" id="mariah-intensity-group">
             <button type="button" class="mariah-choice-btn" data-intensity="2">Leggera (2/5)</button>
             <button type="button" class="mariah-choice-btn active" data-intensity="3">Media (3/5)</button>
@@ -862,7 +1083,7 @@ function mountMariahTheOptimistWidget() {
 
         <label class="mariah-refill-toggle">
           <input type="checkbox" id="mariah-refill-checkbox">
-          Preferisco flaconi ricaricabili Refill (-15%)
+          Preferisco flaconi ricaricabili Refill (-25%)
         </label>
 
         <div class="mariah-step-group">
@@ -888,6 +1109,7 @@ function mountMariahTheOptimistWidget() {
   const avatarBtn = document.getElementById("mariah-avatar-btn");
   const bubbleBtn = document.getElementById("mariah-bubble-btn");
   const closeBtn = document.getElementById("mariah-close-btn");
+  const surpriseBtn = document.getElementById("mariah-surprise-btn");
   const recList = document.getElementById("mariah-recommendations-list");
   const refillCheckbox = document.getElementById("mariah-refill-checkbox");
 
@@ -924,6 +1146,24 @@ function mountMariahTheOptimistWidget() {
   avatarBtn?.addEventListener("click", () => toggleMariahDialog());
   bubbleBtn?.addEventListener("click", () => toggleMariahDialog(true));
   closeBtn?.addEventListener("click", () => toggleMariahDialog(false));
+
+  surpriseBtn?.addEventListener("click", () => {
+    const wearable = getCatalog().filter((p) => !p.isDiscoverySet && !p.isGiftCard);
+    if (!wearable.length) return;
+    const randomPerfume = wearable[Math.floor(Math.random() * wearable.length)];
+    toggleMariahDialog(false);
+    window.openProductModal(randomPerfume.id);
+    showToast(`✨ Mariah ha scelto per te: ${randomPerfume.nome}`);
+  });
+
+  document.getElementById("mariah-occasion-group")?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".mariah-choice-btn");
+    if (!btn) return;
+    appState.mariah.occasion = btn.dataset.occasion;
+    document.querySelectorAll("#mariah-occasion-group .mariah-choice-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderMariahRecommendations();
+  });
 
   document.getElementById("mariah-mood-group")?.addEventListener("click", (e) => {
     const btn = e.target.closest(".mariah-choice-btn");
@@ -975,23 +1215,40 @@ function mountMariahTheOptimistWidget() {
 }
 
 function initExtraEvents() {
-  // Apertura scheda Zhilla dal banner nelle Edizioni Limitate
+  // Apertura schede Edizioni Limitate dai rispettivi banner
   const openZhillaBtn = dom.openZhillaModalBtn || document.getElementById("open-zhilla-modal-btn");
   openZhillaBtn?.addEventListener("click", () => {
     window.openProductModal("opt-11");
   });
-  const openScorzaModalBtn = document.getElementById("open-scorza-modal-btn");
-if (openScorzaModalBtn) {
-  openScorzaModalBtn.addEventListener("click", () => {
-    openProductModal("opt-12");
-    
+
+  const openScorzaBtn = dom.openScorzaModalBtn || document.getElementById("open-scorza-modal-btn");
+  openScorzaBtn?.addEventListener("click", () => {
+    window.openProductModal("opt-12");
   });
-  // Apertura scheda Santucci dal banner
-  const openSantucciModalBtn = document.getElementById("open-santucci-modal-btn");
-  openSantucciModalBtn?.addEventListener("click", () => {
+
+  const openSantucciBtn = dom.openSantucciModalBtn || document.getElementById("open-santucci-modal-btn");
+  openSantucciBtn?.addEventListener("click", () => {
     window.openProductModal("opt-13");
   });
-}
+
+  dom.newsletterForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const email = (dom.newsletterEmail?.value || "").trim();
+    if (!dom.newsletterFeedback) return;
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      dom.newsletterFeedback.textContent = "Inserisci un indirizzo email valido per ricevere il codice.";
+      dom.newsletterFeedback.style.color = "var(--danger)";
+      dom.newsletterFeedback.hidden = false;
+      return;
+    }
+
+    dom.newsletterFeedback.textContent = "✦ Benvenuto nel Club Botanico! Usa il codice BENVENUTO10 nel carrello per il 10% di sconto.";
+    dom.newsletterFeedback.style.color = "var(--sage)";
+    dom.newsletterFeedback.hidden = false;
+    dom.newsletterForm.reset();
+    showToast("Codice sconto BENVENUTO10 sbloccato!");
+  });
 
   dom.topPerfumesMarquee?.addEventListener("click", (event) => {
     const item = event.target.closest(".marquee-item");

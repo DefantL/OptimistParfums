@@ -113,13 +113,14 @@
   <!-- VISTA 1: CATALOGO FRAGRANZE -->
   <main id="catalogo-section" class="container main-catalog">
     <section class="controls-bar" aria-label="Filtri catalogo">
-      <div id="category-filters" class="category-group" role="group" aria-label="Filtra per famiglia olfattiva">
-        <button type="button" class="filter-btn active" data-category="Tutte" aria-pressed="true">Tutte (13)</button>
-        <button type="button" class="filter-btn" data-category="Fioriti & Verdi">Fioriti &amp; Verdi</button>
-        <button type="button" class="filter-btn" data-category="Legnosi & Resinosi">Legnosi &amp; Resinosi</button>
-        <button type="button" class="filter-btn" data-category="Agrumati & Aromatici">Agrumati &amp; Aromatici</button>
-        <button type="button" class="filter-btn" data-category="Edizioni Limitate">Edizioni Limitate</button>
-      </div>
+      <div class="category-group" id="category-filters" role="group" aria-label="Filtra per categoria">
+  <button type="button" class="filter-btn active" data-category="Tutte" aria-pressed="true">Tutte (13)</button>
+  <button type="button" class="filter-btn" data-category="Fioriti &amp; Verdi" aria-pressed="false">Fioriti &amp; Verdi</button>
+  <button type="button" class="filter-btn" data-category="Legnosi &amp; Resinosi" aria-pressed="false">Legnosi &amp; Resinosi</button>
+  <button type="button" class="filter-btn" data-category="Agrumati &amp; Aromatici" aria-pressed="false">Agrumati &amp; Aromatici</button>
+  <button type="button" class="filter-btn" data-category="Edizioni Limitate" aria-pressed="false">Edizioni Limitate</button>
+  <button type="button" class="filter-btn" data-category="Collaborazioni Speciali" aria-pressed="false">Collaborazioni Speciali</button>
+</div>
 
       <div class="search-sort-group">
         <div class="search-wrapper">
