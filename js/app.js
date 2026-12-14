@@ -1014,10 +1014,7 @@ function switchMainView(view) {
 }
 
 function mountMariahTheOptimistWidget() {
-  const avatarSrc =
-    typeof MARIAH_AVATAR_IMG !== "undefined"
-      ? MARIAH_AVATAR_IMG
-      : "./assets/img/Gemini_Generated_Image_ge6d2wge6d2wge6d.jpeg";
+  const avatarSrc = "./assets/img/Mariah_The_Optimist.jpg";
 
   const dock = document.createElement("div");
   dock.className = "mariah-dock";
