@@ -1574,6 +1574,14 @@ function applyPromoCode(rawCode) {
       renderCart();
       return;
     }
+    if (isWelcomePromoUsed()) {
+      appState.promoDiscountRate = 0;
+      appState.activePromoCode = "";
+      dom.promoStatusMsg.textContent = "Hai già utilizzato questo codice su un ordine precedente.";
+      dom.promoStatusMsg.classList.add("error");
+      renderCart();
+      return;
+    }
     appState.promoDiscountRate = 0.10;
     appState.activePromoCode = "BENVENUTO10";
     dom.promoStatusMsg.textContent = "✦ Codice BENVENUTO10 applicato (-10%)!";
