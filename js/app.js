@@ -1510,7 +1510,7 @@ function applyPromoCode(rawCode) {
   } else {
     appState.promoDiscountRate = 0;
     appState.activePromoCode = "";
-    dom.promoStatusMsg.textContent = "Codice non valido. Usa BENVENUTO10.";
+    dom.promoStatusMsg.textContent = "Codice promozionale non valido.";
     dom.promoStatusMsg.classList.add("error");
     renderCart();
   }
