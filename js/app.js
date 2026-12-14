@@ -9,6 +9,8 @@
 // 1. STATO APPLICAZIONE E RIFERIMENTI DOM
 // ==========================================
 const TOAST_DURATION_MS = 2600;
+const GIFT_VOUCHERS_STORAGE_KEY = "optimist_gift_vouchers_v1";
+
 const appState = {
   activeCategory: "Tutte",
   searchQuery: "",
@@ -26,6 +28,7 @@ const appState = {
   toastTimeoutId: null,
 
   promoDiscountRate: 0,
+  promoFixedDiscount: 0,
   activePromoCode: "",
 
   mariah: {
@@ -167,10 +170,6 @@ function renderRealisticBottleScene(perfume) {
 // ==========================================
 // 2. CATALOGO, RICERCA, FILTRI & CARD SPECIALI
 // ==========================================
-// Filtra il catalogo completo confrontando la categoria selezionata e il testo digitato
-// dall'utente con nome, paesaggio, descrizione e note olfattive di ciascuna fragranza.
-// Infine applica l'ordinamento richiesto (per prezzo crescente/decrescente o alfabetico)
-// restituendo l'array pronto per essere renderizzato in pagina.
 function getFilteredAndSortedPerfumes() {
   const catalog = getCatalog();
   const q = appState.searchQuery.trim().toLowerCase();
@@ -415,10 +414,6 @@ function addGiftCardToCart() {
   openCartDrawer();
 }
 
-// Collega i listener per i pulsanti di categoria, la barra di ricerca testuale,
-// il selettore di ordinamento e il tasto di reset dei filtri.
-// Ogni interazione aggiorna lo stato globale (appState) e richiama renderCatalog()
-// per aggiornare istantaneamente la griglia dei prodotti mostrati.
 function initCatalogEvents() {
   dom.categoryFilters?.addEventListener("click", (event) => {
     const btn = event.target.closest(".filter-btn");
@@ -814,6 +809,48 @@ function saveCartToStorage() {
   }
 }
 
+function getStoredVouchers() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(GIFT_VOUCHERS_STORAGE_KEY) || "{}");
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch (error) {
+    console.warn("Archivio buoni non valido. Reimpostato.", error);
+    return {};
+  }
+}
+
+function saveStoredVouchers(vouchers) {
+  try {
+    localStorage.setItem(GIFT_VOUCHERS_STORAGE_KEY, JSON.stringify(vouchers));
+  } catch (error) {
+    console.warn("Impossibile salvare i buoni nel localStorage.", error);
+  }
+}
+
+function createGiftVoucher(value, label) {
+  const vouchers = getStoredVouchers();
+  let code = "";
+  do {
+    code = "OPTIMIST-GIFT-" + Math.floor(1000 + Math.random() * 9000);
+  } while (vouchers[code]);
+
+  vouchers[code] = {
+    value: Number(value),
+    label: String(label || "Buono Regalo"),
+    used: false
+  };
+  saveStoredVouchers(vouchers);
+  return { code, value: Number(value), label: vouchers[code].label };
+}
+
+function markVoucherAsUsed(code) {
+  const vouchers = getStoredVouchers();
+  if (vouchers[code]) {
+    vouchers[code].used = true;
+    saveStoredVouchers(vouchers);
+  }
+}
+
 function showCartView(viewName) {
   if (dom.cartItemsView) dom.cartItemsView.hidden = viewName !== "items";
   if (dom.checkoutView) dom.checkoutView.hidden = viewName !== "checkout";
@@ -927,7 +964,11 @@ function renderCart() {
   if (dom.cartBadge) dom.cartBadge.textContent = totalItemsCount;
 
   const subtotal = appState.cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
-  const discountAmount = Math.round(subtotal * appState.promoDiscountRate * 100) / 100;
+  const rawDiscount =
+    appState.promoFixedDiscount > 0
+      ? Math.min(subtotal, appState.promoFixedDiscount)
+      : subtotal * appState.promoDiscountRate;
+  const discountAmount = Math.round(rawDiscount * 100) / 100;
   const discountedSubtotal = Math.max(0, subtotal - discountAmount);
 
   const hasFreeShipping = discountedSubtotal >= SHIPPING_FREE_LIMIT;
@@ -1006,7 +1047,12 @@ function renderCart() {
   if (dom.promoDiscountRow && dom.cartDiscountAmount) {
     if (discountAmount > 0) {
       dom.promoDiscountRow.hidden = false;
-      if (dom.activePromoLabel) dom.activePromoLabel.textContent = appState.activePromoCode;
+      if (dom.activePromoLabel) {
+        dom.activePromoLabel.textContent =
+          appState.promoFixedDiscount > 0
+            ? `${appState.activePromoCode} -${formatPrice(appState.promoFixedDiscount)}`
+            : `${appState.activePromoCode} -10%`;
+      }
       dom.cartDiscountAmount.textContent = `-${formatPrice(discountAmount)}`;
     } else {
       dom.promoDiscountRow.hidden = true;
@@ -1079,28 +1125,53 @@ function handleCheckoutSubmit(event) {
   const paymentMethod = document.getElementById("cust-payment").value;
   const paidTotal = dom.cartTotalEl ? dom.cartTotalEl.textContent : formatPrice(0);
   const orderCode = "OPT-" + Math.floor(100000 + Math.random() * 900000);
-  const hasDiscoveryInOrder = appState.cart.some((item) => item.isDiscoverySet);
-  const voucherCode = "OPTIMIST-GIFT-" + Math.floor(1000 + Math.random() * 9000);
+
+  // Genera e salva i codici Buono / Gift Card acquistati nell'ordine
+  const generatedVouchers = [];
+  const discoveryVoucherValue = typeof DISCOVERY_SET_PRICE !== "undefined" ? DISCOVERY_SET_PRICE : 18.00;
+
+  appState.cart.forEach((item) => {
+    if (item.key === "optimist-gift-card-50") {
+      for (let i = 0; i < item.qty; i++) {
+        generatedVouchers.push(createGiftVoucher(50.00, "Gift Card 50 €"));
+      }
+    } else if (item.isDiscoverySet) {
+      for (let i = 0; i < item.qty; i++) {
+        generatedVouchers.push(createGiftVoucher(discoveryVoucherValue, "Buono Discovery Set"));
+      }
+    }
+  });
+
+  // Invalida definitivamente il codice promozionale o il buono appena utilizzato
+  if (appState.activePromoCode === "BENVENUTO10") {
+    localStorage.setItem("optimist_welcome_promo_used", "true");
+    updateNewsletterFeedbackUI();
+  } else if (appState.activePromoCode) {
+    markVoucherAsUsed(appState.activePromoCode);
+  }
 
   if (dom.orderSummaryText) {
     dom.orderSummaryText.textContent = `Grazie ${customerName}! La tua fragranza botanica è in preparazione.`;
   }
   if (dom.orderReceiptBox) {
+    const vouchersHtml = generatedVouchers
+      .map(
+        (v) =>
+          `<p class="voucher-receipt-line"><strong>✦ ${escapeHtml(v.label)} (${formatPrice(v.value)}):</strong> <code>${escapeHtml(v.code)}</code></p>`
+      )
+      .join("");
+
     dom.orderReceiptBox.innerHTML = `
       <p><strong>Codice Ordine:</strong> ${escapeHtml(orderCode)}</p>
       <p><strong>Spedizione a:</strong> ${escapeHtml(customerAddress)} (${escapeHtml(customerCap)})</p>
       <p><strong>Pagamento:</strong> ${escapeHtml(paymentMethod)}</p>
       <p><strong>Totale Pagato:</strong> ${escapeHtml(paidTotal)}</p>
-      ${
-        hasDiscoveryInOrder
-          ? `<p class="voucher-receipt-line"><strong>✦ Codice Buono / Gift Card:</strong> <code>${escapeHtml(voucherCode)}</code></p>`
-          : ""
-      }
+      ${vouchersHtml}
     `;
   }
 
-
   appState.promoDiscountRate = 0;
+  appState.promoFixedDiscount = 0;
   appState.activePromoCode = "";
   if (dom.promoCodeInput) dom.promoCodeInput.value = "";
   if (dom.promoStatusMsg) dom.promoStatusMsg.hidden = true;
@@ -1137,11 +1208,6 @@ function initCartEvents() {
   dom.continueShoppingBtn?.addEventListener("click", closeCartDrawer);
 }
 
-
-// Qui gestiamo tutte le funzioni extra del catalogo e dell'interfaccia:
-// notifiche toast con animazione dello spruzzo, carosello scorrevole in alto,
-// cambio schermata tra catalogo e "Come lavoriamo", widget consigliera MariahTheOptimist
-// e ascoltatori eventi generali (click sui bottoni principali e chiusura con tasto ESC).
 // ==========================================
 // 6. EXTRA & CONSIGLIERA MariahTheOptimist POTENZIATA
 // ==========================================
@@ -1490,85 +1556,7 @@ function initExtraEvents() {
   });
 }
 
-// 4.6 Newsletter & Codice Sconto BENVENUTO10
-function applyPromoCode(rawCode) {
-  const code = String(rawCode || "").trim().toUpperCase();
-  if (!dom.promoStatusMsg) return;
-
-  dom.promoStatusMsg.hidden = false;
-  if (code === "BENVENUTO10") {
-    appState.promoDiscountRate = 0.10;
-    appState.activePromoCode = "BENVENUTO10";
-    dom.promoStatusMsg.textContent = "✦ Codice BENVENUTO10 applicato (-10%)!";
-    dom.promoStatusMsg.classList.remove("error");
-    renderCart();
-  } else if (code === "") {
-    if (appState.activePromoCode === "BENVENUTO10") {
-      localStorage.setItem("optimist_welcome_promo_used", "true");
-    }
-    appState.promoDiscountRate = 0;
-    appState.activePromoCode = "";
-    dom.promoStatusMsg.hidden = true;
-    renderCart();
-  } else {
-    appState.promoDiscountRate = 0;
-    appState.activePromoCode = "";
-    dom.promoStatusMsg.textContent = "Codice promozionale non valido.";
-    dom.promoStatusMsg.classList.add("error");
-    renderCart();
-  }
-}
-
-function initNewsletterAndPromoEvents() {
-  dom.newsletterForm?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const email = dom.newsletterEmail?.value.trim() || "";
-
-    if (!isValidEmail(email)) {
-      showToast("Inserisci un indirizzo email valido per iscriverti.");
-      return;
-    }
-
-    localStorage.setItem("optimist_newsletter_subscribed", email);
-    if (dom.newsletterFeedback) dom.newsletterFeedback.hidden = false;
-
-    if (isWelcomePromoUsed()) {
-      if (dom.newsletterFeedback) {
-        dom.newsletterFeedback.innerHTML = "<span>✦ Iscrizione confermata! Lo sconto benvenuto è già stato riscattato.</span>";
-      }
-      showToast("✦ Iscrizione confermata! Lo sconto benvenuto è già stato riscattato.");
-    } else {
-      if (dom.promoCodeInput) dom.promoCodeInput.value = "BENVENUTO10";
-      applyPromoCode("BENVENUTO10");
-      showToast("✦ Iscrizione completata! Codice BENVENUTO10 attivo (-10%).");
-    }
-    dom.newsletterForm.reset();
-  });
-
-  dom.copyPromoCode?.addEventListener("click", () => {
-    navigator.clipboard?.writeText("BENVENUTO10");
-    showToast("Codice BENVENUTO10 copiato!");
-  });
-
-  dom.applyPromoBtn?.addEventListener("click", () => {
-    applyPromoCode(dom.promoCodeInput?.value);
-  });
-
-  dom.promoCodeInput?.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      applyPromoCode(dom.promoCodeInput.value);
-    }
-  });
-  if (isNewsletterSubscribed() && dom.newsletterFeedback) {
-    dom.newsletterFeedback.hidden = false;
-    if (isWelcomePromoUsed()) {
-      dom.newsletterFeedback.innerHTML = "<span>✦ Sei già iscritto al Club Botanico Optimist (codice benvenuto già utilizzato).</span>";
-    }
-  }
-}
-
-// 4.6 Newsletter & Codice Sconto BENVENUTO10
+// 6.6 Newsletter, Codice BENVENUTO10 & Buoni / Gift Card
 function isNewsletterSubscribed() {
   return Boolean(localStorage.getItem("optimist_newsletter_subscribed"));
 }
@@ -1577,45 +1565,91 @@ function isWelcomePromoUsed() {
   return localStorage.getItem("optimist_welcome_promo_used") === "true";
 }
 
+function updateNewsletterFeedbackUI() {
+  if (!dom.newsletterFeedback) return;
+  if (isNewsletterSubscribed()) {
+    dom.newsletterFeedback.hidden = false;
+    if (isWelcomePromoUsed()) {
+      dom.newsletterFeedback.innerHTML =
+        "<span>✦ Sei già iscritto al Club Botanico Optimist (codice benvenuto già utilizzato).</span>";
+    }
+  }
+}
+
 function applyPromoCode(rawCode) {
   const code = String(rawCode || "").trim().toUpperCase();
   if (!dom.promoStatusMsg) return;
 
+  if (code === "") {
+    appState.promoDiscountRate = 0;
+    appState.promoFixedDiscount = 0;
+    appState.activePromoCode = "";
+    dom.promoStatusMsg.hidden = true;
+    renderCart();
+    return;
+  }
+
   dom.promoStatusMsg.hidden = false;
+
   if (code === "BENVENUTO10") {
     if (!isNewsletterSubscribed()) {
       appState.promoDiscountRate = 0;
+      appState.promoFixedDiscount = 0;
       appState.activePromoCode = "";
       dom.promoStatusMsg.textContent = "Iscriviti prima alla newsletter per attivare questo codice.";
       dom.promoStatusMsg.classList.add("error");
       renderCart();
       return;
     }
+
     if (isWelcomePromoUsed()) {
       appState.promoDiscountRate = 0;
+      appState.promoFixedDiscount = 0;
       appState.activePromoCode = "";
       dom.promoStatusMsg.textContent = "Hai già utilizzato questo codice su un ordine precedente.";
       dom.promoStatusMsg.classList.add("error");
       renderCart();
       return;
     }
+
     appState.promoDiscountRate = 0.10;
+    appState.promoFixedDiscount = 0;
     appState.activePromoCode = "BENVENUTO10";
     dom.promoStatusMsg.textContent = "✦ Codice BENVENUTO10 applicato (-10%)!";
     dom.promoStatusMsg.classList.remove("error");
     renderCart();
-  } else if (code === "") {
-    appState.promoDiscountRate = 0;
-    appState.activePromoCode = "";
-    dom.promoStatusMsg.hidden = true;
-    renderCart();
-  } else {
-    appState.promoDiscountRate = 0;
-    appState.activePromoCode = "";
-    dom.promoStatusMsg.textContent = "Codice non valido. Usa BENVENUTO10.";
-    dom.promoStatusMsg.classList.add("error");
-    renderCart();
+    return;
   }
+
+  const vouchers = getStoredVouchers();
+  const voucher = vouchers[code];
+
+  if (voucher) {
+    if (voucher.used) {
+      appState.promoDiscountRate = 0;
+      appState.promoFixedDiscount = 0;
+      appState.activePromoCode = "";
+      dom.promoStatusMsg.textContent = "Questo buono/Gift Card è già stato utilizzato.";
+      dom.promoStatusMsg.classList.add("error");
+      renderCart();
+      return;
+    }
+
+    appState.promoDiscountRate = 0;
+    appState.promoFixedDiscount = Number(voucher.value) || 0;
+    appState.activePromoCode = code;
+    dom.promoStatusMsg.textContent = `✦ ${voucher.label} applicato (-${formatPrice(appState.promoFixedDiscount)})!`;
+    dom.promoStatusMsg.classList.remove("error");
+    renderCart();
+    return;
+  }
+
+  appState.promoDiscountRate = 0;
+  appState.promoFixedDiscount = 0;
+  appState.activePromoCode = "";
+  dom.promoStatusMsg.textContent = "Codice promozionale non valido.";
+  dom.promoStatusMsg.classList.add("error");
+  renderCart();
 }
 
 function initNewsletterAndPromoEvents() {
@@ -1629,11 +1663,12 @@ function initNewsletterAndPromoEvents() {
     }
 
     localStorage.setItem("optimist_newsletter_subscribed", email);
-    if (dom.newsletterFeedback) dom.newsletterFeedback.hidden = false;
 
     if (isWelcomePromoUsed()) {
+      updateNewsletterFeedbackUI();
       showToast("✦ Iscrizione confermata! Lo sconto benvenuto è già stato riscattato.");
     } else {
+      if (dom.newsletterFeedback) dom.newsletterFeedback.hidden = false;
       if (dom.promoCodeInput) dom.promoCodeInput.value = "BENVENUTO10";
       applyPromoCode("BENVENUTO10");
       showToast("✦ Iscrizione completata! Codice BENVENUTO10 attivo (-10%).");
@@ -1656,6 +1691,8 @@ function initNewsletterAndPromoEvents() {
       applyPromoCode(dom.promoCodeInput.value);
     }
   });
+
+  updateNewsletterFeedbackUI();
 }
 
 // ==========================================
