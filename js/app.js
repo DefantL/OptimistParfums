@@ -1552,6 +1552,12 @@ function initNewsletterAndPromoEvents() {
       applyPromoCode(dom.promoCodeInput.value);
     }
   });
+  if (isNewsletterSubscribed() && dom.newsletterFeedback) {
+    dom.newsletterFeedback.hidden = false;
+    if (isWelcomePromoUsed()) {
+      dom.newsletterFeedback.innerHTML = "<span>✦ Sei già iscritto al Club Botanico Optimist (codice benvenuto già utilizzato).</span>";
+    }
+  }
 }
 
 // 4.6 Newsletter & Codice Sconto BENVENUTO10
