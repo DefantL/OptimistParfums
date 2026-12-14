@@ -1613,9 +1613,14 @@ function initNewsletterAndPromoEvents() {
 
     localStorage.setItem("optimist_newsletter_subscribed", email);
     if (dom.newsletterFeedback) dom.newsletterFeedback.hidden = false;
-    if (dom.promoCodeInput) dom.promoCodeInput.value = "BENVENUTO10";
-    applyPromoCode("BENVENUTO10");
-    showToast("✦ Iscrizione completata! Codice BENVENUTO10 attivo (-10%).");
+
+    if (isWelcomePromoUsed()) {
+      showToast("✦ Iscrizione confermata! Lo sconto benvenuto è già stato riscattato.");
+    } else {
+      if (dom.promoCodeInput) dom.promoCodeInput.value = "BENVENUTO10";
+      applyPromoCode("BENVENUTO10");
+      showToast("✦ Iscrizione completata! Codice BENVENUTO10 attivo (-10%).");
+    }
     dom.newsletterForm.reset();
   });
 
