@@ -1552,6 +1552,14 @@ function initNewsletterAndPromoEvents() {
 }
 
 // 4.6 Newsletter & Codice Sconto BENVENUTO10
+function isNewsletterSubscribed() {
+  return Boolean(localStorage.getItem("optimist_newsletter_subscribed"));
+}
+
+function isWelcomePromoUsed() {
+  return localStorage.getItem("optimist_welcome_promo_used") === "true";
+}
+
 function applyPromoCode(rawCode) {
   const code = String(rawCode || "").trim().toUpperCase();
   if (!dom.promoStatusMsg) return;
