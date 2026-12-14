@@ -1503,6 +1503,9 @@ function applyPromoCode(rawCode) {
     dom.promoStatusMsg.classList.remove("error");
     renderCart();
   } else if (code === "") {
+    if (appState.activePromoCode === "BENVENUTO10") {
+      localStorage.setItem("optimist_welcome_promo_used", "true");
+    }
     appState.promoDiscountRate = 0;
     appState.activePromoCode = "";
     dom.promoStatusMsg.hidden = true;
