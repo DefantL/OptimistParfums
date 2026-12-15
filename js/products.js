@@ -269,6 +269,60 @@ const perfumesCatalog = [
     immagineFlacone: "./assets/img/GemelliCuel.webp",
     immaginePaesaggio: "./assets/img/GemelliCuel.webp"
   },
+  {
+    id: "opt-16",
+    nome: "Giulix",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — Leonardelli",
+    descrizione:
+      "L'apparenza inganna: si apre con petali delicati all'apparenza femminili, ma dopo un'ora dallo spruzzo avviene la magia e rivela un'anima intensa di muschio mascolino, legno scuro e pura intelligenza.",
+    intensita: "4/5 — Trasformativa & Intensa",
+    noteTesta: "Petali di Ciliegio, Rugiada Floreale",
+    noteCuore: "Accordo Intelligenza, Ambra Grigia",
+    noteFondo: "Muschio Mascolino, Legno Fumoso",
+    prezzoBase: 94.0,
+    ricaricabile: false,
+    disponibilita: 8,
+    coloreAccento: "#581823",
+    immagineFlacone: "./assets/img/Giulix.webp",
+    immaginePaesaggio: "./assets/img/Giulix.webp"
+  },
+  {
+    id: "opt-17",
+    nome: "Calul",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — Vlad",
+    descrizione:
+      "Un grande classico delle nostre collaborazioni sponsorizzato da Vlad: tutta la forza della natura racchiusa in un accordo deciso di polpa di cocco, lavanda nera e sapone fresco.",
+    intensita: "4/5 — Decisa & Carismatica",
+    noteTesta: "Polpa di Cocco, Brezza Marina",
+    noteCuore: "Lavanda Nera, Sapone Fresco",
+    noteFondo: "Legno di Cedro, Muschio Bianco",
+    prezzoBase: 95.0,
+    ricaricabile: false,
+    disponibilita: 7,
+    coloreAccento: "#4A5D4E",
+    immagineFlacone: "./assets/img/VladAura.webp",
+    immaginePaesaggio: "./assets/img/VladAura.webp"
+  },
+  {
+    id: "opt-18",
+    nome: "Crema Napoletana",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — Santini & Plesca",
+    descrizione:
+      "Sponsorizzato dagli atleti di calisthenics Santini e Plesca e messo a punto da Mariah l'Ottimista: una creazione calda e irresistibile dal profumo avvolgente di crema pasticcera, torta appena sfornata e vaniglia dolce.",
+    intensita: "3/5 — Dolce, Calda & Avvolgente",
+    noteTesta: "Scorza di Limone Dolce, Zucchero a Velo",
+    noteCuore: "Crema Pasticcera Napoletana, Pan di Spagna",
+    noteFondo: "Baccello di Vaniglia, Caramello Caldo",
+    prezzoBase: 91.0,
+    ricaricabile: false,
+    disponibilita: 10,
+    coloreAccento: "#B5623A",
+    immagineFlacone: "./assets/img/PlescAnti.webp",
+    immaginePaesaggio: "./assets/img/PlescAnti.webp"
+  },
 ];
 
 const companyProcessSteps = Object.freeze([

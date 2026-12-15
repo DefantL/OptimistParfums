@@ -176,7 +176,7 @@ function renderRealisticBottleScene(perfume) {
 // ==========================================
 // 1. CATALOGO, RICERCA E FILTRI
 // ==========================================
-const SPECIAL_COLLAB_IDS = ["opt-11", "opt-12", "opt-13", "opt-14", "opt-15"];
+const SPECIAL_COLLAB_IDS = ["opt-11", "opt-12", "opt-13", "opt-14", "opt-15","opt-16","opt-17","opt-18"];
 
 function getFilteredAndSortedPerfumes() {
   const query = appState.searchQuery.trim().toLowerCase();
@@ -228,7 +228,10 @@ function renderCatalog() {
     "limited-collab-banner-2",
     "limited-collab-banner-3",
     "limited-collab-banner-4",
-    "limited-collab-banner-5"
+    "limited-collab-banner-5",
+    "limited-collab-banner-6",
+    "limited-collab-banner-7",
+    "limited-collab-banner-8"
   ].forEach((bannerId) => {
     const el = document.getElementById(bannerId);
     if (el) el.hidden = !isSpecialCollabCategory;
@@ -1236,6 +1239,17 @@ function initExtraEvents() {
 
   document.getElementById("open-sidera-modal-btn")?.addEventListener("click", () => {
     window.openProductModal("opt-15");
+  });
+  document.getElementById("open-giulix-modal-btn")?.addEventListener("click", () => {
+    window.openProductModal("opt-16");
+  });
+
+  document.getElementById("open-calul-modal-btn")?.addEventListener("click", () => {
+    window.openProductModal("opt-17");
+  });
+
+  document.getElementById("open-crema-modal-btn")?.addEventListener("click", () => {
+    window.openProductModal("opt-18");
   });
 
   dom.newsletterForm?.addEventListener("submit", (event) => {
