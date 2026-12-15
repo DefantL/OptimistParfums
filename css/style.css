@@ -1755,7 +1755,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .mariah-dock {
   position: fixed;
-  bottom: 20px;
+  bottom: 76px; /* Era 20px: alzato per lasciare spazio al badge Netlify */
   right: 20px;
   z-index: 90;
   display: flex;
@@ -2090,7 +2090,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 @media (max-width: 600px) {
   .mariah-dock {
-    bottom: 14px;
+    bottom: 68px; /* Era 14px */
     right: 14px;
   }
 
