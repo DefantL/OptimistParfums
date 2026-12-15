@@ -176,7 +176,7 @@ function renderRealisticBottleScene(perfume) {
 // ==========================================
 // 1. CATALOGO, RICERCA E FILTRI
 // ==========================================
-const SPECIAL_COLLAB_IDS = ["opt-11", "opt-12", "opt-13"];
+const SPECIAL_COLLAB_IDS = ["opt-11", "opt-12", "opt-13", "opt-14", "opt-15"];
 
 function getFilteredAndSortedPerfumes() {
   const query = appState.searchQuery.trim().toLowerCase();
@@ -223,13 +223,16 @@ function renderCatalog() {
 
   // Mostra i 3 banner grandi solo nella nuova tab "Collaborazioni Speciali"
   const isSpecialCollabCategory = appState.activeCategory === "Collaborazioni Speciali";
-  const banner1 = dom.limitedCollabBanner || document.getElementById("limited-collab-banner");
-  const banner2 = dom.limitedCollabBanner2 || document.getElementById("limited-collab-banner-2");
-  const banner3 = dom.limitedCollabBanner3 || document.getElementById("limited-collab-banner-3");
-
-  if (banner1) banner1.hidden = !isSpecialCollabCategory;
-  if (banner2) banner2.hidden = !isSpecialCollabCategory;
-  if (banner3) banner3.hidden = !isSpecialCollabCategory;
+  [
+    "limited-collab-banner",
+    "limited-collab-banner-2",
+    "limited-collab-banner-3",
+    "limited-collab-banner-4",
+    "limited-collab-banner-5"
+  ].forEach((bannerId) => {
+    const el = document.getElementById(bannerId);
+    if (el) el.hidden = !isSpecialCollabCategory;
+  });
 
   const list = getFilteredAndSortedPerfumes();
 
@@ -1226,6 +1229,13 @@ function initExtraEvents() {
   const openSantucciBtn = dom.openSantucciModalBtn || document.getElementById("open-santucci-modal-btn");
   openSantucciBtn?.addEventListener("click", () => {
     window.openProductModal("opt-13");
+  });
+  document.getElementById("open-rettbriani-modal-btn")?.addEventListener("click", () => {
+    window.openProductModal("opt-14");
+  });
+
+  document.getElementById("open-sidera-modal-btn")?.addEventListener("click", () => {
+    window.openProductModal("opt-15");
   });
 
   dom.newsletterForm?.addEventListener("submit", (event) => {

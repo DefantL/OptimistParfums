@@ -232,7 +232,43 @@ const perfumesCatalog = [
     noteFondo: "Vetiver Strutturato, Cuoio Vegetale, Muschio di Quercia",
     intensita: "5/5 — Forte, precisa e architettonica",
     ricaricabile: false
-  }
+  },
+  {
+    id: "opt-14",
+    nome: "RettBriani",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — Conoscenza & Ragione",
+    descrizione:
+      "Un profumo forte, deciso e inventivo che governa i sensi attraverso la forza della conoscenza e della ragione. Note intense di quercia oscura, agrumi bruciati alla cenere e ferro tecnologico.",
+    intensita: "5/5 — Molto Intensa & Magnetica",
+    noteTesta: "Agrumi Bruciati, Ozono Metallico",
+    noteCuore: "Ferro Tecnologico, Cenere Vulcanica",
+    noteFondo: "Quercia Oscura, Resina Minerale",
+    prezzoBase: 96.0,
+    ricaricabile: false,
+    disponibilita: 6,
+    coloreAccento: "#4A5D4E",
+    immagineFlacone: "./assets/img/BrianiRett.webp",
+    immaginePaesaggio: "./assets/img/BrianiRett.webp"
+  },
+  {
+    id: "opt-15",
+    nome: "Sidera",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — I Gemelli Cuel",
+    descrizione:
+      "Sponsorizzata dai Gemelli Cuel: una fragranza leggera, magnetica ed ecologica che cattura l'attenzione in un batter d'occhio. Accordo pulito di mascolinità contemporanea, circuiti botanici e pelle di serpente bio-sintetica.",
+    intensita: "2/5 — Leggera & Seduttiva",
+    noteTesta: "Aria Pulita, Bergamotto Solare",
+    noteCuore: "Accordo Computer Ecologico, Legno Chiaro",
+    noteFondo: "Pelle di Serpente Botanica, Muschio Caldo",
+    prezzoBase: 93.0,
+    ricaricabile: false,
+    disponibilita: 9,
+    coloreAccento: "#B5623A",
+    immagineFlacone: "./assets/img/GemelliCuel.webp",
+    immaginePaesaggio: "./assets/img/GemelliCuel.webp"
+  },
 ];
 
 const companyProcessSteps = Object.freeze([
