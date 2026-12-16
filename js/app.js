@@ -1242,7 +1242,10 @@ function initCartEvents() {
     }
   });
 
-  dom.goToCheckoutBtn?.addEventListener("click", () => showCartView("checkout"));
+  dom.goToCheckoutBtn?.addEventListener("click", () => {
+    prefillCheckoutEmailFromNewsletter();
+    showCartView("checkout");
+  });
   dom.backToCartBtn?.addEventListener("click", () => showCartView("items"));
   dom.checkoutForm?.addEventListener("submit", handleCheckoutSubmit);
   dom.continueShoppingBtn?.addEventListener("click", closeCartDrawer);
@@ -1605,6 +1608,14 @@ function isWelcomePromoUsed() {
   return localStorage.getItem("optimist_welcome_promo_used") === "true";
 }
 
+function prefillCheckoutEmailFromNewsletter() {
+  const savedEmail = localStorage.getItem("optimist_newsletter_subscribed");
+  const checkoutEmailInput = document.getElementById("cust-email");
+  if (savedEmail && checkoutEmailInput && !checkoutEmailInput.value.trim()) {
+    checkoutEmailInput.value = savedEmail;
+  }
+}
+
 function updateNewsletterFeedbackUI() {
   if (!dom.newsletterFeedback) return;
   if (isNewsletterSubscribed()) {
@@ -1710,6 +1721,7 @@ function initNewsletterAndPromoEvents() {
     }
 
     localStorage.setItem("optimist_newsletter_subscribed", email);
+    prefillCheckoutEmailFromNewsletter(); 
 
     if (isWelcomePromoUsed()) {
       updateNewsletterFeedbackUI();
@@ -1740,6 +1752,7 @@ function initNewsletterAndPromoEvents() {
   });
 
   updateNewsletterFeedbackUI();
+  prefillCheckoutEmailFromNewsletter();
 }
 
 // ==========================================
