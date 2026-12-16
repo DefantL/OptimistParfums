@@ -230,7 +230,7 @@ ricaricabile: false,
   },
   {
     id: "opt-13",
-    nome: "Santucci — Edizine Limitata",
+    nome: "Santucci — Edizione Limitata",
     categoria: "Edizioni Limitate",
     paesaggio: "Collaborazione Speciale — Rigore progettuale & legno scuro",
     immagineFlacone: `${IMG_BASE_PATH}Gemini_Generated_Image_6lmnqy6lmnqy6lmn.jpeg`,

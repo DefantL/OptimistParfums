@@ -43,7 +43,6 @@ const appState = {
 
   mariah: {
     isOpen: false,
-    occasion: "quotidiano",
     mood: "giorno-fresco",
     occasion: "per-me",
     noteFamily: "",
@@ -157,9 +156,6 @@ const dom = {
   catalogSection: document.getElementById("catalogo-section"),
   howWeWorkSection: document.getElementById("how-we-work-section"),
   processStepsGrid: document.getElementById("process-steps-grid"),
-  newsletterForm: document.getElementById("newsletter-form"),
-  newsletterEmail: document.getElementById("newsletter-email"),
-  newsletterFeedback: document.getElementById("newsletter-feedback"),
   toastNotification: document.getElementById("toast-notification"),
   toastMessage: document.getElementById("toast-message"),
 
@@ -168,12 +164,9 @@ const dom = {
   newsletterEmail: document.getElementById("newsletter-email"),
   newsletterFeedback: document.getElementById("newsletter-feedback"),
   copyPromoCode: document.getElementById("copy-promo-code"),
-  promoCodeInput: document.getElementById("promo-code-input"),
-  applyPromoBtn: document.getElementById("apply-promo-btn"),
   promoStatusMsg: document.getElementById("promo-status-msg"),
   promoDiscountRow: document.getElementById("promo-discount-row"),
-  activePromoLabel: document.getElementById("active-promo-label"),
-  cartDiscountAmount: document.getElementById("cart-discount-amount")
+  activePromoLabel: document.getElementById("active-promo-label")
 };
 
 // ==========================================
