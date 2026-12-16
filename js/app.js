@@ -23,6 +23,7 @@ const appState = {
   selectedDiscount: 0,
 
   discoverySelectedIds: [],
+  selectedGiftCardAmount: 50,
 
   cart: [],
   toastTimeoutId: null,
@@ -30,6 +31,7 @@ const appState = {
   promoDiscountRate: 0,
   promoFixedDiscount: 0,
   activePromoCode: "",
+  isGiftVoucherApplied: false,
 
   mariah: {
     isOpen: false,
@@ -255,6 +257,20 @@ function renderSpecialGridCards() {
     </article>
   `;
 
+  const giftAmounts = [50, 75, 100, 150, 200];
+  const currentGiftAmt = appState.selectedGiftCardAmount || 50;
+  const giftPillsHtml = giftAmounts
+    .map(
+      (amt) => `
+        <button
+          type="button"
+          class="gift-amount-btn ${amt === currentGiftAmt ? "active" : ""}"
+          data-gift-amount="${amt}"
+        >${amt} €</button>
+      `
+    )
+    .join("");
+
   const giftCardHtml = `
     <article
       class="product-card special-grid-card"
@@ -271,7 +287,7 @@ function renderSpecialGridCards() {
         <div class="card-artwork-frame gift-card-artwork">
           <span class="gift-seal">✦</span>
           <span class="gift-brand">OPTIMISTPARFUMS</span>
-          <strong class="gift-value">GIFT CARD 50 €</strong>
+          <strong class="gift-value" id="gift-card-art-value">GIFT CARD ${currentGiftAmt} €</strong>
           <small class="gift-motto">Optimists by nature, sustainable by choice.</small>
         </div>
       </div>
@@ -280,13 +296,16 @@ function renderSpecialGridCards() {
         <p class="card-landscape-name">BUONO REGALO DIGITALE &amp; BOTANICO</p>
         <h2 class="card-title">Gift Card Botanica</h2>
         <p class="card-notes-preview">
-          <strong>Regalo perfetto:</strong> Lascia scegliere la fragranza preferita con un codice digitale valido su tutto il catalogo.
+          <strong>Scegli l'importo:</strong> valido su tutto il catalogo e sulle ricariche Refill.
         </p>
-        <p class="card-base-hint">Validità 12 mesi • Valida anche sui Refill</p>
+
+        <div class="gift-amount-selector" role="group" aria-label="Importo Gift Card">
+          ${giftPillsHtml}
+        </div>
 
         <div class="card-footer">
-          <div class="card-price">
-            50,00 € <small>/ Buono</small>
+          <div class="card-price" id="gift-card-price-label">
+            ${formatPrice(currentGiftAmt)} <small>/ Buono</small>
           </div>
           <div class="card-actions">
             <button type="button" class="btn-quick-add" data-special-action="add-giftcard">
@@ -390,7 +409,8 @@ function renderCatalog() {
 
 function addGiftCardToCart() {
   const catalog = getCatalog();
-  const giftKey = "optimist-gift-card-50";
+  const amount = Number(appState.selectedGiftCardAmount) || 50;
+  const giftKey = `optimist-gift-card-${amount}`;
   const existing = appState.cart.find((item) => item.key === giftKey);
 
   if (existing) {
@@ -399,18 +419,20 @@ function addGiftCardToCart() {
     appState.cart.push({
       key: giftKey,
       id: catalog[6]?.id || "opt-07",
-      nome: "Gift Card Botanica Optimist",
-      size: 50,
-      bottleType: "Buono Regalo Digitale (Valore 50,00 €)",
-      unitPrice: 50.00,
+      nome: `Gift Card Botanica (${amount} €)`,
+      size: amount,
+      bottleType: `Buono Regalo Digitale (Valore ${formatPrice(amount)})`,
+      unitPrice: amount,
       qty: 1,
-      isDiscoverySet: true
+      isDiscoverySet: true,
+      isGiftCard: true,
+      giftValue: amount
     });
   }
 
   saveCartToStorage();
   renderCart();
-  showToast("✦ Gift Card Botanica (50,00 €) aggiunta al carrello!");
+  showToast(`✦ Gift Card Botanica (${formatPrice(amount)}) aggiunta al carrello!`);
   openCartDrawer();
 }
 
@@ -448,6 +470,21 @@ function initCatalogEvents() {
   });
 
   dom.productsGrid?.addEventListener("click", (event) => {
+    const giftAmtBtn = event.target.closest("[data-gift-amount]");
+    if (giftAmtBtn) {
+      event.stopPropagation();
+      const chosen = Number(giftAmtBtn.dataset.giftAmount);
+      appState.selectedGiftCardAmount = chosen;
+      dom.productsGrid.querySelectorAll(".gift-amount-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.giftAmount) === chosen);
+      });
+      const artVal = document.getElementById("gift-card-art-value");
+      const priceLbl = document.getElementById("gift-card-price-label");
+      if (artVal) artVal.textContent = `GIFT CARD ${chosen} €`;
+      if (priceLbl) priceLbl.innerHTML = `${formatPrice(chosen)} <small>/ Buono</small>`;
+      return;
+    }
+
     const specialTarget = event.target.closest("[data-special-action]");
     if (specialTarget) {
       event.stopPropagation();
@@ -971,7 +1008,8 @@ function renderCart() {
   const discountAmount = Math.round(rawDiscount * 100) / 100;
   const discountedSubtotal = Math.max(0, subtotal - discountAmount);
 
-  const hasFreeShipping = discountedSubtotal >= SHIPPING_FREE_LIMIT;
+  const amountForShipping = appState.isGiftVoucherApplied ? subtotal : discountedSubtotal;
+  const hasFreeShipping = amountForShipping >= SHIPPING_FREE_LIMIT;
   const shippingCost = subtotal === 0 ? 0 : hasFreeShipping ? 0 : SHIPPING_STD_COST;
   const finalTotal = discountedSubtotal + shippingCost;
 
@@ -1131,9 +1169,10 @@ function handleCheckoutSubmit(event) {
   const discoveryVoucherValue = typeof DISCOVERY_SET_PRICE !== "undefined" ? DISCOVERY_SET_PRICE : 18.00;
 
   appState.cart.forEach((item) => {
-    if (item.key === "optimist-gift-card-50") {
+    if (item.key && item.key.startsWith("optimist-gift-card-")) {
+      const val = Number(item.giftValue || item.unitPrice) || 50;
       for (let i = 0; i < item.qty; i++) {
-        generatedVouchers.push(createGiftVoucher(50.00, "Gift Card 50 €"));
+        generatedVouchers.push(createGiftVoucher(val, `Gift Card ${val} €`));
       }
     } else if (item.isDiscoverySet) {
       for (let i = 0; i < item.qty; i++) {
@@ -1173,6 +1212,7 @@ function handleCheckoutSubmit(event) {
   appState.promoDiscountRate = 0;
   appState.promoFixedDiscount = 0;
   appState.activePromoCode = "";
+  appState.isGiftVoucherApplied = false;
   if (dom.promoCodeInput) dom.promoCodeInput.value = "";
   if (dom.promoStatusMsg) dom.promoStatusMsg.hidden = true;
   appState.cart = [];
@@ -1202,7 +1242,10 @@ function initCartEvents() {
     }
   });
 
-  dom.goToCheckoutBtn?.addEventListener("click", () => showCartView("checkout"));
+  dom.goToCheckoutBtn?.addEventListener("click", () => {
+    prefillCheckoutEmailFromNewsletter();
+    showCartView("checkout");
+  });
   dom.backToCartBtn?.addEventListener("click", () => showCartView("items"));
   dom.checkoutForm?.addEventListener("submit", handleCheckoutSubmit);
   dom.continueShoppingBtn?.addEventListener("click", closeCartDrawer);
@@ -1565,6 +1608,23 @@ function isWelcomePromoUsed() {
   return localStorage.getItem("optimist_welcome_promo_used") === "true";
 }
 
+function prefillCheckoutEmailFromNewsletter() {
+  const currentUser = getCurrentLoggedUser();
+  const savedNewsletterEmail = localStorage.getItem("optimist_newsletter_subscribed");
+
+  const checkoutNameInput = document.getElementById("cust-name");
+  const checkoutEmailInput = document.getElementById("cust-email");
+
+  if (currentUser?.name && checkoutNameInput && !checkoutNameInput.value.trim()) {
+    checkoutNameInput.value = currentUser.name;
+  }
+
+  const emailToFill = currentUser?.email || savedNewsletterEmail;
+  if (emailToFill && checkoutEmailInput && !checkoutEmailInput.value.trim()) {
+    checkoutEmailInput.value = emailToFill;
+  }
+}
+
 function updateNewsletterFeedbackUI() {
   if (!dom.newsletterFeedback) return;
   if (isNewsletterSubscribed()) {
@@ -1584,6 +1644,7 @@ function applyPromoCode(rawCode) {
     appState.promoDiscountRate = 0;
     appState.promoFixedDiscount = 0;
     appState.activePromoCode = "";
+    appState.isGiftVoucherApplied = false; 
     dom.promoStatusMsg.hidden = true;
     renderCart();
     return;
@@ -1596,6 +1657,7 @@ function applyPromoCode(rawCode) {
       appState.promoDiscountRate = 0;
       appState.promoFixedDiscount = 0;
       appState.activePromoCode = "";
+      appState.isGiftVoucherApplied = false; 
       dom.promoStatusMsg.textContent = "Iscriviti prima alla newsletter per attivare questo codice.";
       dom.promoStatusMsg.classList.add("error");
       renderCart();
@@ -1606,6 +1668,7 @@ function applyPromoCode(rawCode) {
       appState.promoDiscountRate = 0;
       appState.promoFixedDiscount = 0;
       appState.activePromoCode = "";
+      appState.isGiftVoucherApplied = false; 
       dom.promoStatusMsg.textContent = "Hai già utilizzato questo codice su un ordine precedente.";
       dom.promoStatusMsg.classList.add("error");
       renderCart();
@@ -1615,6 +1678,7 @@ function applyPromoCode(rawCode) {
     appState.promoDiscountRate = 0.10;
     appState.promoFixedDiscount = 0;
     appState.activePromoCode = "BENVENUTO10";
+    appState.isGiftVoucherApplied = false; 
     dom.promoStatusMsg.textContent = "✦ Codice BENVENUTO10 applicato (-10%)!";
     dom.promoStatusMsg.classList.remove("error");
     renderCart();
@@ -1629,6 +1693,7 @@ function applyPromoCode(rawCode) {
       appState.promoDiscountRate = 0;
       appState.promoFixedDiscount = 0;
       appState.activePromoCode = "";
+      appState.isGiftVoucherApplied = false; 
       dom.promoStatusMsg.textContent = "Questo buono/Gift Card è già stato utilizzato.";
       dom.promoStatusMsg.classList.add("error");
       renderCart();
@@ -1638,6 +1703,7 @@ function applyPromoCode(rawCode) {
     appState.promoDiscountRate = 0;
     appState.promoFixedDiscount = Number(voucher.value) || 0;
     appState.activePromoCode = code;
+    appState.isGiftVoucherApplied = true; 
     dom.promoStatusMsg.textContent = `✦ ${voucher.label} applicato (-${formatPrice(appState.promoFixedDiscount)})!`;
     dom.promoStatusMsg.classList.remove("error");
     renderCart();
@@ -1647,6 +1713,7 @@ function applyPromoCode(rawCode) {
   appState.promoDiscountRate = 0;
   appState.promoFixedDiscount = 0;
   appState.activePromoCode = "";
+  appState.isGiftVoucherApplied = false; 
   dom.promoStatusMsg.textContent = "Codice promozionale non valido.";
   dom.promoStatusMsg.classList.add("error");
   renderCart();
@@ -1663,6 +1730,7 @@ function initNewsletterAndPromoEvents() {
     }
 
     localStorage.setItem("optimist_newsletter_subscribed", email);
+    prefillCheckoutEmailFromNewsletter(); 
 
     if (isWelcomePromoUsed()) {
       updateNewsletterFeedbackUI();
@@ -1693,6 +1761,245 @@ function initNewsletterAndPromoEvents() {
   });
 
   updateNewsletterFeedbackUI();
+  prefillCheckoutEmailFromNewsletter();
+}
+
+// ==========================================
+// 6.7 ACCOUNT UTENTE (ACCEDI / REGISTRATI)
+// ==========================================
+const USERS_STORAGE_KEY = "optimist_users_v1";
+const CURRENT_USER_STORAGE_KEY = "optimist_current_user_v1";
+
+function getRegisteredUsers() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRegisteredUsers(users) {
+  localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+}
+
+function getCurrentLoggedUser() {
+  try {
+    return JSON.parse(localStorage.getItem(CURRENT_USER_STORAGE_KEY) || "null");
+  } catch {
+    return null;
+  }
+}
+
+function setCurrentLoggedUser(user) {
+  if (user) {
+    localStorage.setItem(CURRENT_USER_STORAGE_KEY, JSON.stringify(user));
+  } else {
+    localStorage.removeItem(CURRENT_USER_STORAGE_KEY);
+  }
+  updateAuthHeaderUI();
+  prefillCheckoutEmailFromNewsletter();
+}
+
+function updateAuthHeaderUI() {
+  const user = getCurrentLoggedUser();
+  const labelEl = document.getElementById("auth-btn-label");
+  if (!labelEl) return;
+
+  if (user && user.name) {
+    const firstName = user.name.trim().split(/\s+/)[0];
+    labelEl.textContent = `Ciao, ${firstName}`;
+  } else {
+    labelEl.textContent = "Accedi / Registrati";
+  }
+}
+
+function prefillRegisterFromNewsletter() {
+  const savedEmail = localStorage.getItem("optimist_newsletter_subscribed");
+  const regEmailInput = document.getElementById("reg-email");
+  const regNewsletterCheck = document.getElementById("reg-newsletter-checkbox");
+
+  if (savedEmail && regEmailInput && regNewsletterCheck) {
+    regEmailInput.value = savedEmail;
+    regNewsletterCheck.checked = true;
+  }
+}
+
+function renderAuthModalState(defaultTab = "login") {
+  const user = getCurrentLoggedUser();
+  const guestView = document.getElementById("auth-guest-view");
+  const loggedView = document.getElementById("auth-logged-view");
+  const titleEl = document.getElementById("auth-modal-title");
+
+  if (!guestView || !loggedView) return;
+
+  if (user) {
+    guestView.hidden = true;
+    loggedView.hidden = false;
+    if (titleEl) titleEl.textContent = "Il tuo Profilo";
+    const welcomeLine = document.querySelector(".auth-welcome-line");
+    if (welcomeLine) {
+      welcomeLine.innerHTML = `${escapeHtml(user.greeting || "Benvenuto/a")}, <strong id="auth-profile-name">${escapeHtml(user.name)}</strong>!`;
+    }
+    document.getElementById("auth-profile-email").textContent = user.email;
+
+    const badgeEl = document.getElementById("auth-profile-newsletter");
+    const subEmail = localStorage.getItem("optimist_newsletter_subscribed");
+    if (badgeEl) {
+      badgeEl.hidden = !(user.newsletter || (subEmail && subEmail.toLowerCase() === user.email.toLowerCase()));
+    }
+  } else {
+    guestView.hidden = false;
+    loggedView.hidden = true;
+    if (titleEl) titleEl.textContent = "Il tuo Account Botanico";
+    switchAuthTab(defaultTab);
+    prefillRegisterFromNewsletter();
+  }
+}
+
+function switchAuthTab(tabName) {
+  const isRegister = tabName === "register";
+  const loginForm = document.getElementById("login-form");
+  const registerForm = document.getElementById("register-form");
+  const loginErr = document.getElementById("login-error-msg");
+  const regErr = document.getElementById("register-error-msg");
+
+  if (loginForm) loginForm.hidden = isRegister;
+  if (registerForm) registerForm.hidden = !isRegister;
+  if (loginErr) loginErr.textContent = "";
+  if (regErr) regErr.textContent = "";
+
+  document.querySelectorAll(".auth-tab-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.authTab === tabName);
+  });
+
+  if (isRegister) {
+    prefillRegisterFromNewsletter();
+  }
+}
+
+function openAuthModal() {
+  const authModal = document.getElementById("auth-modal");
+  if (!authModal) return;
+  // Se l'utente aveva già messo l'email nella newsletter e non è ancora registrato, apriamo subito su "Registrati"
+  const hasPreNewsletter = Boolean(localStorage.getItem("optimist_newsletter_subscribed"));
+  renderAuthModalState(hasPreNewsletter ? "register" : "login");
+  authModal.hidden = false;
+}
+
+function closeAuthModal() {
+  const authModal = document.getElementById("auth-modal");
+  if (authModal) authModal.hidden = true;
+}
+
+function initAuthEvents() {
+  const openBtn = document.getElementById("open-auth-btn");
+  const closeBtn = document.getElementById("close-auth-btn");
+  const authModal = document.getElementById("auth-modal");
+  const loginForm = document.getElementById("login-form");
+  const registerForm = document.getElementById("register-form");
+  const logoutBtn = document.getElementById("logout-btn");
+
+  openBtn?.addEventListener("click", openAuthModal);
+  closeBtn?.addEventListener("click", closeAuthModal);
+  authModal?.addEventListener("click", (event) => {
+    if (event.target === authModal) closeAuthModal();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && authModal && !authModal.hidden) {
+      closeAuthModal();
+    }
+  });
+
+  document.querySelectorAll(".auth-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchAuthTab(btn.dataset.authTab));
+  });
+
+  // Registrazione
+  registerForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = document.getElementById("reg-name").value.trim();
+    const email = document.getElementById("reg-email").value.trim().toLowerCase();
+    const password = document.getElementById("reg-password").value;
+    const wantsNewsletter = document.getElementById("reg-newsletter-checkbox").checked;
+    const errEl = document.getElementById("register-error-msg");
+
+    if (name.length < 3) {
+      errEl.textContent = "Inserisci nome e cognome (min. 3 caratteri).";
+      return;
+    }
+    if (!isValidEmail(email)) {
+      errEl.textContent = "Inserisci un indirizzo email valido.";
+      return;
+    }
+    if (password.length < 6) {
+      errEl.textContent = "La password deve avere almeno 6 caratteri.";
+      return;
+    }
+
+    const users = getRegisteredUsers();
+    if (users.some((u) => u.email === email)) {
+      errEl.textContent = "Esiste già un account con questa email. Prova ad accedere.";
+      return;
+    }
+
+    const newUser = { name, email, password, newsletter: wantsNewsletter };
+    users.push(newUser);
+    saveRegisteredUsers(users);
+    setCurrentLoggedUser({ name, email, newsletter: wantsNewsletter, greeting: "Benvenuto/a" });
+
+    if (wantsNewsletter) {
+      localStorage.setItem("optimist_newsletter_subscribed", email);
+      updateNewsletterFeedbackUI();
+      if (!isWelcomePromoUsed()) {
+        if (dom.promoCodeInput) dom.promoCodeInput.value = "BENVENUTO10";
+        applyPromoCode("BENVENUTO10");
+      }
+      showToast(`✦ Benvenuto/a ${name}! Account creato e sconto 10% attivato.`);
+    } else {
+      showToast(`✦ Benvenuto/a ${name}! Account creato con successo.`);
+    }
+
+    registerForm.reset();
+    closeAuthModal();
+  });
+
+  // Accesso (Login)
+  loginForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const email = document.getElementById("login-email").value.trim().toLowerCase();
+    const password = document.getElementById("login-password").value;
+    const errEl = document.getElementById("login-error-msg");
+
+    const users = getRegisteredUsers();
+    const matched = users.find((u) => u.email === email && u.password === password);
+
+    if (!matched) {
+      errEl.textContent = "Email o password non corretti.";
+      return;
+    }
+
+    setCurrentLoggedUser({
+      name: matched.name,
+      email: matched.email,
+      newsletter: Boolean(matched.newsletter),
+      greeting: "Bentornato/a"
+    });
+
+    loginForm.reset();
+    closeAuthModal();
+    showToast(`✦ Bentornato/a, ${matched.name}!`);
+  });
+
+  // Logout
+  logoutBtn?.addEventListener("click", () => {
+    setCurrentLoggedUser(null);
+    closeAuthModal();
+    showToast("Hai effettuato il logout.");
+  });
+
+  updateAuthHeaderUI();
 }
 
 // ==========================================
@@ -1718,6 +2025,7 @@ function initApp() {
   mountMariahTheOptimistWidget();
   initExtraEvents();
   initNewsletterAndPromoEvents();
+  initAuthEvents();
 }
 
 initApp();
