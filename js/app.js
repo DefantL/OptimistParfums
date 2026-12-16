@@ -1421,16 +1421,11 @@ function renderCart() {
       return `
         <div class="cart-item-row" data-key="${escapeHtml(item.key)}">
           <img
-            src="${escapeHtml(item.immagine || getFallbackImg())}"
+            src="${escapeHtml(item.immagine || sourcePerfume?.immagineFlacone || getFallbackImg())}"
             alt="${escapeHtml(item.nome)}"
             class="cart-item-thumb"
             onerror="this.onerror=null;this.src='${escapeHtml(getFallbackImg())}';"
           >
-          <div class="cart-item-details">
-            <h4>${escapeHtml(item.nome)}</h4>
-            <p>${metaLabel}</p>
-            <strong>${formatPrice(item.unitPrice * item.qty)}</strong>
-          </div>
           <div class="cart-item-info">
             <div class="cart-item-title">${escapeHtml(item.nome)}${refillBadgeHtml}</div>
             <div class="cart-item-meta">${metaLabel}</div>
