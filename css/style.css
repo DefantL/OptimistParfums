@@ -640,12 +640,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 /* ==========================================================================
-   GRIGLIA PRODOTTI & FOTO REALI FLACONI
+   GRIGLIA PRODOTTI — STILE PULITO E ARIOSO COME DESIGN ORIGINALE
    ========================================================================== */
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
-  gap: 1.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.65rem;
 }
 
 .product-card {
@@ -663,43 +663,24 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .product-card:hover {
-  transform: translateY(-7px);
+  transform: translateY(-6px);
   border-color: var(--card-accent);
   box-shadow: var(--shadow-lift);
 }
 
-.card-landscape-layer {
-  position: absolute;
-  inset: 0;
-  background-image: var(--landscape-url);
-  background-size: cover;
-  background-position: center;
-  opacity: 0.13;
-  filter: sepia(0.32);
-  transition: opacity 0.5s ease, transform 0.7s ease;
-  pointer-events: none;
-  z-index: 0;
+.product-card-collab {
+  border-color: rgba(88, 24, 35, 0.35);
 }
 
-.product-card:hover .card-landscape-layer {
-  opacity: 0.24;
-  transform: scale(1.06);
-}
-
-.product-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(248, 244, 238, 0.28) 0%, rgba(235, 225, 213, 0.90) 62%, rgba(235, 225, 213, 0.98) 100%);
-  pointer-events: none;
-  z-index: 0;
+.product-card-special {
+  border-color: rgba(181, 98, 58, 0.42);
 }
 
 .card-media {
   position: relative;
   z-index: 1;
   height: 245px;
-  padding: 2.75rem 1rem 0.55rem;
+  padding: 2.85rem 1.15rem 0.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -733,23 +714,26 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .card-top-tags {
   position: absolute;
-  top: 0.9rem;
+  top: 0.85rem;
   left: 1rem;
   right: 1rem;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 0.4rem;
   pointer-events: none;
+  z-index: 2;
 }
 
 .tag-chip {
   font-size: 0.7rem;
   font-weight: 700;
-  padding: 0.24rem 0.65rem;
+  padding: 0.24rem 0.7rem;
   border-radius: 999px;
-  background: rgba(248, 244, 238, 0.92);
+  background: rgba(248, 244, 238, 0.94);
   color: var(--espresso);
   border: 1px solid var(--border-sand);
+  white-space: nowrap;
 }
 
 .tag-refill {
@@ -757,19 +741,48 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   border-color: rgba(74, 93, 78, 0.35);
 }
 
+.tag-collab {
+  color: var(--burgundy);
+  border-color: rgba(88, 24, 35, 0.3);
+}
+
+.card-artwork-frame {
+  width: 100%;
+  height: 100%;
+  max-width: 230px;
+  border-radius: var(--radius-md);
+  background: rgba(248, 244, 238, 0.88);
+  border: 1px solid rgba(38, 23, 21, 0.12);
+  overflow: hidden;
+  box-shadow: 0 10px 22px rgba(38, 23, 21, 0.10);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-card:hover .card-artwork-frame {
+  transform: translateY(-3px) scale(1.02);
+}
+
+.bottle-real-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
 .card-body {
   position: relative;
   z-index: 1;
-  padding: 0.45rem 1.35rem 1.35rem;
+  padding: 0.65rem 1.3rem 1.25rem;
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
 .card-landscape-name {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   color: var(--burgundy);
   font-weight: 700;
   margin-bottom: 0.2rem;
@@ -777,70 +790,66 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .card-title {
   font-family: var(--font-display);
-  font-size: 1.7rem;
+  font-size: 1.62rem;
   font-weight: 700;
-  color: var(--espresso);
+  color: var(--burgundy);
   line-height: 1.12;
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.4rem;
 }
 
 .card-notes-preview {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
+  line-height: 1.48;
   color: var(--espresso-muted);
-  margin-bottom: 0.55rem;
+  margin-bottom: 1rem;
 }
 
-.card-base-hint {
-  font-size: 0.76rem;
-  color: var(--cinnamon);
-  font-weight: 600;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  margin-bottom: 0.85rem;
-  margin-top: auto;
-}
-
-.product-card:hover .card-base-hint {
-  opacity: 1;
-  transform: translateY(0);
+.card-notes-preview strong {
+  color: var(--espresso);
 }
 
 .card-footer {
+  margin-top: auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.45rem;
   padding-top: 0.85rem;
   border-top: 1px solid var(--border-sand);
 }
 
 .card-price {
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--burgundy);
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
 .card-price small {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 500;
   color: var(--espresso-muted);
 }
 
 .card-actions {
   display: flex;
-  gap: 0.45rem;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
 }
 
 .btn-outline {
   background: var(--bg-ivory);
   border: 1px solid var(--border-sand);
   color: var(--espresso);
-  padding: 0.5rem 0.85rem;
+  padding: 0.44rem 0.75rem;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.25s ease;
 }
 
@@ -849,23 +858,58 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   color: var(--burgundy);
 }
 
-.btn-quick-add {
-  background: var(--cinnamon);
-  color: var(--bg-ivory);
-  border: none;
-  padding: 0.5rem 0.9rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease;
+.card-actions .btn-primary {
+  padding: 0.45rem 0.82rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
 }
 
-.btn-quick-add:hover {
-  background: var(--cinnamon-hover);
-  transform: scale(1.04);
+/* ==========================================================================
+   BANNER COLLABORAZIONI SPECIALI (EDIZIONI LIMITATE)
+   ========================================================================== */
+.limited-collab-banner {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 1.6rem;
+  align-items: center;
+  background: var(--bg-sand);
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius-lg);
+  padding: 1.2rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-soft);
 }
 
+.limited-collab-banner[hidden] {
+  display: none;
+}
+
+.limited-collab-banner img {
+  width: 230px;
+  height: 250px;
+  object-fit: cover;
+  object-position: center 15%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-sand);
+  display: block;
+}
+
+.limited-collab-text h3 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--burgundy);
+  line-height: 1.1;
+  margin-bottom: 0.45rem;
+}
+
+.limited-collab-text p {
+  font-size: 0.92rem;
+  color: var(--espresso-muted);
+  max-width: 58ch;
+  margin-bottom: 1rem;
+}
+
+.empty-catalog-box,
 .empty-state {
   grid-column: 1 / -1;
   text-align: center;
@@ -873,6 +917,58 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   background: var(--bg-sand);
   border-radius: var(--radius-md);
   border: 1px dashed var(--border-warm);
+}
+
+/* ==========================================================================
+   BANNER NEWSLETTER & CODICE SCONTO
+   ========================================================================== */
+.newsletter-banner {
+  margin-top: 3rem;
+  background: var(--bg-sand);
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius-lg);
+  padding: 1.8rem 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.newsletter-content {
+  flex: 1 1 360px;
+}
+
+.newsletter-content h3 {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: var(--burgundy);
+  line-height: 1.15;
+  margin-bottom: 0.3rem;
+}
+
+.newsletter-content p {
+  font-size: 0.88rem;
+  color: var(--espresso-muted);
+}
+
+.newsletter-form {
+  display: flex;
+  flex: 1 1 320px;
+  gap: 0.65rem;
+  max-width: 440px;
+}
+
+.newsletter-feedback {
+  width: 100%;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--sage);
+}
+
+.newsletter-feedback[hidden] {
+  display: none;
 }
 
 /* ==========================================================================
@@ -1023,7 +1119,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 /* ==========================================================================
-   MODALE DETTAGLIO & PIRAMIDE OLFATTIVA ANIMATA
+   MODALE DETTAGLIO, DISCOVERY SET & GIFT CARD
    ========================================================================== */
 .modal-backdrop {
   position: fixed;
@@ -1116,7 +1212,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
 .modal-artwork-box {
   width: 100%;
-  height: 330px;
+  height: auto;
+  max-height: 460px;
   border-radius: var(--radius-md);
   background: var(--bg-sand);
   border: 1px solid var(--border-sand);
@@ -1125,6 +1222,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.modal-artwork-box .bottle-real-photo {
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+  object-fit: contain;
+  object-position: center;
 }
 
 .modal-badges-row {
@@ -1146,6 +1251,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .refill-pill {
   color: var(--sage);
   border-color: rgba(74, 93, 78, 0.35);
+}
+
+.stock-pill {
+  background: rgba(88, 24, 35, 0.1);
+  color: var(--burgundy);
+  border-color: rgba(88, 24, 35, 0.3);
+}
+
+.stock-pill[hidden] {
+  display: none;
 }
 
 .modal-info {
@@ -1185,10 +1300,18 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   font-size: 0.88rem;
 }
 
+.intensity-box[hidden] {
+  display: none;
+}
+
 .olfactory-pyramid {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
+}
+
+.olfactory-pyramid[hidden] {
+  display: none;
 }
 
 .pyramid-step {
@@ -1196,27 +1319,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   border-left: 4px solid var(--cinnamon);
   padding: 0.65rem 0.95rem;
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  opacity: 0;
-  transform: translateX(-14px);
 }
 
-.olfactory-pyramid.animate-pyramid .step-top {
-  animation: pyramidReveal 0.45s ease forwards 0.08s;
-}
-.olfactory-pyramid.animate-pyramid .step-heart {
-  animation: pyramidReveal 0.45s ease forwards 0.24s;
+.pyramid-step.step-heart {
   border-left-color: var(--sage);
 }
-.olfactory-pyramid.animate-pyramid .step-base {
-  animation: pyramidReveal 0.45s ease forwards 0.40s;
-  border-left-color: var(--burgundy);
-}
 
-@keyframes pyramidReveal {
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+.pyramid-step.step-base {
+  border-left-color: var(--burgundy);
 }
 
 .step-label {
@@ -1238,6 +1348,26 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+}
+
+.config-section[hidden] {
+  display: none;
+}
+
+.discovery-selects {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.discovery-selects .control-select {
+  flex: 1 1 auto;
+}
+
+.discovery-hint {
+  font-size: 0.78rem;
+  color: var(--sage);
+  font-weight: 600;
 }
 
 .config-label {
@@ -1298,7 +1428,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 /* ==========================================================================
-   DRAWER CARRELLO + ANIMAZIONE SPRUZZO
+   DRAWER CARRELLO + ANIMAZIONE SPRUZZO + CODICE SCONTO
    ========================================================================== */
 .drawer-overlay {
   position: fixed;
@@ -1457,11 +1587,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   color: var(--espresso);
 }
 
-.shipping-tracker.unlocked .shipping-msg {
-  color: var(--sage);
-  font-weight: 700;
-}
-
 .progress-track {
   width: 100%;
   height: 7px;
@@ -1493,8 +1618,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   gap: 0.95rem;
 }
 
-.cart-item {
+.cart-item-row {
   display: flex;
+  align-items: center;
   gap: 0.85rem;
   background: var(--bg-sand);
   border: 1px solid var(--border-sand);
@@ -1502,47 +1628,46 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   padding: 0.75rem;
 }
 
-.cart-item-artwork {
-  width: 68px;
-  height: 72px;
+.cart-item-thumb {
+  width: 64px;
+  height: 70px;
   border-radius: 8px;
+  object-fit: cover;
   background: var(--bg-ivory);
   border: 1px solid var(--border-sand);
-  padding: 0;
-  overflow: hidden;
   flex-shrink: 0;
 }
 
-.cart-item-info {
+.cart-item-details {
   flex: 1;
+  min-width: 0;
 }
 
-.cart-item-title {
+.cart-item-details h4 {
   font-weight: 700;
   font-size: 0.95rem;
   color: var(--burgundy);
 }
 
-.cart-item-meta {
+.cart-item-details p {
   font-size: 0.76rem;
   color: var(--espresso-muted);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.cart-item-details strong {
+  font-size: 0.9rem;
+  color: var(--espresso);
 }
 
 .cart-item-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.qty-box {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.4rem;
   background: var(--bg-ivory);
   border: 1px solid var(--border-sand);
   border-radius: 999px;
-  padding: 0.15rem 0.5rem;
+  padding: 0.2rem 0.55rem;
 }
 
 .qty-btn {
@@ -1564,12 +1689,21 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   cursor: pointer;
 }
 
-.cart-item .remove-item-btn {
+.cart-item-row .remove-item-btn {
   color: var(--espresso-muted);
+  text-decoration: none;
+  font-weight: 700;
+  margin-left: 2px;
 }
 
 .remove-item-btn:hover {
   color: var(--danger);
+}
+
+.empty-cart-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--espresso-muted);
 }
 
 .link-back-btn {
@@ -1684,6 +1818,51 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .drawer-footer[hidden] {
+  display: none;
+}
+
+.promo-code-box {
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border-sand);
+}
+
+.promo-input-row {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.promo-input-row input {
+  flex: 1;
+  background: var(--bg-ivory);
+  border: 1px solid var(--border-sand);
+  border-radius: 999px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.8rem;
+  color: var(--espresso);
+}
+
+.promo-feedback {
+  font-size: 0.76rem;
+  margin-top: 0.35rem;
+  font-weight: 600;
+  color: var(--sage);
+}
+
+.promo-feedback.is-error {
+  color: var(--danger);
+}
+
+.promo-feedback[hidden] {
+  display: none;
+}
+
+.promo-discount-row {
+  color: var(--sage);
+  font-weight: 600;
+}
+
+.promo-discount-row[hidden] {
   display: none;
 }
 
@@ -1864,14 +2043,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   }
 }
 /* ==========================================================================
-   14. BOT AI CONSIGLIERE "MariahTheOptimist" (BASSO A DESTRA)
+   BOT AI CONSIGLIERE "MariahTheOptimist" (BASSO A DESTRA)
    ========================================================================== */
-.empty-state-hint {
-  font-size: 0.82rem;
-  color: var(--espresso-muted);
-  margin-top: 0.4rem;
-}
-
 .mariah-dock {
   position: fixed;
   bottom: 76px; /* Era 20px: alzato per lasciare spazio al badge Netlify */
@@ -1957,9 +2130,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .mariah-dialog-panel {
-  width: 375px;
+  width: 385px;
   max-width: calc(100vw - 28px);
-  max-height: 76vh;
+  max-height: 78vh;
   overflow-y: auto;
   background: var(--bg-ivory);
   color: var(--espresso);
@@ -2030,7 +2203,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   padding: 1rem 1.1rem 1.2rem;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.85rem;
 }
 
 .mariah-intro-box {
@@ -2042,8 +2215,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .mariah-intro-msg {
   background: var(--bg-sand);
   border-radius: 14px;
-  padding: 0.75rem 0.9rem;
-  font-size: 0.84rem;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.82rem;
   color: var(--espresso);
   border-left: 3px solid var(--cinnamon);
 }
@@ -2091,11 +2264,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .mariah-step-group {
   display: flex;
   flex-direction: column;
-  gap: 0.38rem;
+  gap: 0.36rem;
 }
 
 .mariah-step-label {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--burgundy);
   text-transform: uppercase;
@@ -2105,7 +2278,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .mariah-chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.38rem;
 }
 
 .mariah-choice-btn {
@@ -2113,8 +2286,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   border: 1px solid var(--border-sand);
   color: var(--espresso);
   border-radius: 999px;
-  padding: 0.36rem 0.75rem;
-  font-size: 0.78rem;
+  padding: 0.34rem 0.72rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -2130,7 +2303,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   font-weight: 600;
   color: var(--sage);
   cursor: pointer;
@@ -2139,8 +2312,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .mariah-results-box {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  margin-top: 0.25rem;
+  gap: 0.6rem;
+  margin-top: 0.2rem;
 }
 
 .mariah-rec-card {
@@ -2205,6 +2378,32 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .mariah-mini-btn.buy {
   background: var(--cinnamon);
   color: var(--bg-ivory);
+}
+
+/* ==========================================================================
+   MEDIA QUERIES RESPONSIVE & STAMPA
+   ========================================================================== */
+@media (max-width: 768px) {
+  .header-nav {
+    display: none;
+  }
+
+  .limited-collab-banner {
+    grid-template-columns: 1fr;
+  }
+
+  .limited-collab-banner img {
+    width: 100%;
+    height: 240px;
+  }
+
+  .modal-body {
+    padding: 1.35rem;
+  }
+
+  .modal-artwork-box {
+    height: 240px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -2528,6 +2727,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .toast-box {
     display: none !important;
   }
+}
+
+.card-base-hint {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--sage);
+  margin-top: -0.55rem;
+  margin-bottom: 0.9rem;
 }
 
 /* ==========================================================================

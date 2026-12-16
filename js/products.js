@@ -191,8 +191,149 @@ const perfumesCatalog = [
     noteCuore: "Rosa Damascena, Mirra",
     noteFondo: "Cacao Crudo, Legno Scuro",
     intensita: "5/5 — Misteriosa e avvolgente",
-    ricaricabile: false,
+ricaricabile: false,
     surpriseReason: "Oggi ti consiglio Eclissi di Mirra: uno degli ultimi 5 flaconi con zafferano, rosa damascena e cacao crudo."
+  },
+  {
+    id: "opt-11",
+    nome: "Zhilla",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — Due sguardi, un'essenza",
+    immagineFlacone: `${IMG_BASE_PATH}image.png`,
+    immaginePaesaggio: `${IMG_BASE_PATH}image.png`,
+    coloreAccento: "#581823",
+    prezzoBase: 94.00,
+    disponibilita: 10,
+    descrizione: "Edizione limitata nata dalla collaborazione speciale Zhilla: un intreccio magnetico di fico nero, spezie calde e legni avvolgenti.",
+    noteTesta: "Bergamotto Scuro, Pepe Rosa",
+    noteCuore: "Fico Selvatico, Iris",
+    noteFondo: "Sandalo Cremoso, Ambra Botanica",
+    intensita: "4/5 — Magnetica e condivisa",
+    ricaricabile: false
+  },
+  {
+    id: "opt-12",
+    nome: "Scorza Tecnica",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — Purezza agrumata & design",
+    immagineFlacone: `${IMG_BASE_PATH}Gemini_Generated_Image_pf4yu9pf4yu9pf4y.jpeg`,
+    immaginePaesaggio: `${IMG_BASE_PATH}Gemini_Generated_Image_pf4yu9pf4yu9pf4y.jpeg`,
+    coloreAccento: "#D4B83C",
+    prezzoBase: 92.00,
+    disponibilita: 8,
+    descrizione: "Edizione limitata dal profilo leggero ma sorprendentemente intenso, formulata con tecnologia botanica ambient-free a zero impatto e chiusa da un inconfondibile, avvolgente retrogusto materico di scorza e polpa di limone.",
+    noteTesta: "Scorza di Limone Gremolata, Bergamotto Trasparente",
+    noteCuore: "Accordo Minerale Ambient-Free, Foglia di Cedro",
+    noteFondo: "Polpa di Limone Candita, Legno Bianco Pulito",
+    intensita: "4/5 — Leggera all'apertura, forte sulla pelle",
+    ricaricabile: false
+  },
+  {
+    id: "opt-13",
+    nome: "Santucci — Edizione Limitata",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — Rigore progettuale & legno scuro",
+    immagineFlacone: `${IMG_BASE_PATH}Gemini_Generated_Image_6lmnqy6lmnqy6lmn.jpeg`,
+    immaginePaesaggio: `${IMG_BASE_PATH}Gemini_Generated_Image_6lmnqy6lmnqy6lmn.jpeg`,
+    coloreAccento: "#2E3B32",
+    prezzoBase: 98.00,
+    disponibilita: 6,
+    descrizione: "Edizione limitata sponsorizzata da Santucci: una composizione forte, architettonica e rigorosa dedicata a chi progetta con precisione. Legni strutturati, grafite minerale e resine secche.",
+    noteTesta: "Pepe Nero, Bergamotto Secco, Accordo Grafite",
+    noteCuore: "Legno di Cedro dell'Atlante, Cipresso, Incenso",
+    noteFondo: "Vetiver Strutturato, Cuoio Vegetale, Muschio di Quercia",
+    intensita: "5/5 — Forte, precisa e architettonica",
+    ricaricabile: false
+  },
+  {
+    id: "opt-14",
+    nome: "RettBriani",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — Conoscenza & Ragione",
+    descrizione:
+      "Un profumo forte, deciso e inventivo che governa i sensi attraverso la forza della conoscenza e della ragione. Note intense di quercia oscura, agrumi bruciati alla cenere e ferro tecnologico.",
+    intensita: "5/5 — Molto Intensa & Magnetica",
+    noteTesta: "Agrumi Bruciati, Ozono Metallico",
+    noteCuore: "Ferro Tecnologico, Cenere Vulcanica",
+    noteFondo: "Quercia Oscura, Resina Minerale",
+    prezzoBase: 96.0,
+    ricaricabile: false,
+    disponibilita: 6,
+    coloreAccento: "#4A5D4E",
+    immagineFlacone: "./assets/img/BrianiRett.webp",
+    immaginePaesaggio: "./assets/img/BrianiRett.webp"
+  },
+  {
+    id: "opt-15",
+    nome: "Sidera",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — I Gemelli Cuel",
+    descrizione:
+      "Sponsorizzata dai Gemelli Cuel: una fragranza leggera, magnetica ed ecologica che cattura l'attenzione in un batter d'occhio. Accordo pulito di mascolinità contemporanea, circuiti botanici e pelle di serpente bio-sintetica.",
+    intensita: "2/5 — Leggera & Seduttiva",
+    noteTesta: "Aria Pulita, Bergamotto Solare",
+    noteCuore: "Accordo Computer Ecologico, Legno Chiaro",
+    noteFondo: "Pelle di Serpente Botanica, Muschio Caldo",
+    prezzoBase: 93.0,
+    ricaricabile: false,
+    disponibilita: 9,
+    coloreAccento: "#B5623A",
+    immagineFlacone: "./assets/img/GemelliCuel.webp",
+    immaginePaesaggio: "./assets/img/GemelliCuel.webp"
+  },
+  {
+    id: "opt-16",
+    nome: "Giulix",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — Leonardelli",
+    descrizione:
+      "L'apparenza inganna: si apre con petali delicati all'apparenza femminili, ma dopo un'ora dallo spruzzo avviene la magia e rivela un'anima intensa di muschio mascolino, legno scuro e pura intelligenza.",
+    intensita: "4/5 — Trasformativa & Intensa",
+    noteTesta: "Petali di Ciliegio, Rugiada Floreale",
+    noteCuore: "Accordo Intelligenza, Ambra Grigia",
+    noteFondo: "Muschio Mascolino, Legno Fumoso",
+    prezzoBase: 94.0,
+    ricaricabile: false,
+    disponibilita: 8,
+    coloreAccento: "#581823",
+    immagineFlacone: "./assets/img/Giulix.webp",
+    immaginePaesaggio: "./assets/img/Giulix.webp"
+  },
+  {
+    id: "opt-17",
+    nome: "Calul",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — Vlad",
+    descrizione:
+      "Un grande classico delle nostre collaborazioni sponsorizzato da Vlad: tutta la forza della natura racchiusa in un accordo deciso di polpa di cocco, lavanda nera e sapone fresco.",
+    intensita: "4/5 — Decisa & Carismatica",
+    noteTesta: "Polpa di Cocco, Brezza Marina",
+    noteCuore: "Lavanda Nera, Sapone Fresco",
+    noteFondo: "Legno di Cedro, Muschio Bianco",
+    prezzoBase: 95.0,
+    ricaricabile: false,
+    disponibilita: 7,
+    coloreAccento: "#4A5D4E",
+    immagineFlacone: "./assets/img/VladAura.webp",
+    immaginePaesaggio: "./assets/img/VladAura.webp"
+  },
+  {
+    id: "opt-18",
+    nome: "Crema Napoletana",
+    categoria: "Edizioni Limitate",
+    paesaggio: "Collaborazione Speciale — Santini & Plesca",
+    descrizione:
+      "Sponsorizzato dagli atleti di calisthenics Santini e Plesca e messo a punto da Mariah l'Ottimista: una creazione calda e irresistibile dal profumo avvolgente di crema pasticcera, torta appena sfornata e vaniglia dolce.",
+    intensita: "3/5 — Dolce, Calda & Avvolgente",
+    noteTesta: "Scorza di Limone Dolce, Zucchero a Velo",
+    noteCuore: "Crema Pasticcera Napoletana, Pan di Spagna",
+    noteFondo: "Baccello di Vaniglia, Caramello Caldo",
+    prezzoBase: 91.0,
+    ricaricabile: false,
+    disponibilita: 10,
+    coloreAccento: "#B5623A",
+    immagineFlacone: "./assets/img/PlescAnti.webp",
+    immaginePaesaggio: "./assets/img/PlescAnti.webp"
   }
 ];
 
@@ -223,6 +364,7 @@ const companyProcessSteps = Object.freeze([
    MOTORE DI RACCOMANDAZIONE PER MariahTheOptimist
    ========================================================================== */
 const MAX_MARIAH_RECOMMENDATIONS = 3;
+
 /** Calcola e restituisce i 3 profumi più affini alle preferenze selezionate su MariahTheOptimist */
 function getRecommendedPerfumes({ mood, occasion, noteFamily, intensityLevel, preferRefill }) {
   const scored = perfumesCatalog.map((perfume) => {
