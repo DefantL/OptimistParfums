@@ -1056,6 +1056,12 @@ function renderCart() {
     .map((item) => {
       const rowTotal = item.unitPrice * item.qty;
       const sourcePerfume = catalog.find((p) => String(p.id) === String(item.id)) || catalog[0];
+      const isRefill =
+        !item.isDiscoverySet &&
+        String(item.bottleType).toLowerCase().includes("refill");
+      const refillBadgeHtml = isRefill
+        ? ` <span class="cart-refill-badge">♻ Refill</span>`
+        : "";
       const metaLabel = item.isDiscoverySet
         ? escapeHtml(item.bottleType)
         : `${item.size} ml • ${escapeHtml(item.bottleType)}`;
@@ -1066,7 +1072,7 @@ function renderCart() {
             ${sourcePerfume ? renderRealisticBottleScene(sourcePerfume) : ""}
           </div>
           <div class="cart-item-info">
-            <div class="cart-item-title">${escapeHtml(item.nome)}</div>
+            <div class="cart-item-title">${escapeHtml(item.nome)}${refillBadgeHtml}</div>
             <div class="cart-item-meta">${metaLabel}</div>
 
             <div class="cart-item-controls">
