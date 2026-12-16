@@ -1609,10 +1609,19 @@ function isWelcomePromoUsed() {
 }
 
 function prefillCheckoutEmailFromNewsletter() {
-  const savedEmail = localStorage.getItem("optimist_newsletter_subscribed");
+  const currentUser = getCurrentLoggedUser();
+  const savedNewsletterEmail = localStorage.getItem("optimist_newsletter_subscribed");
+
+  const checkoutNameInput = document.getElementById("cust-name");
   const checkoutEmailInput = document.getElementById("cust-email");
-  if (savedEmail && checkoutEmailInput && !checkoutEmailInput.value.trim()) {
-    checkoutEmailInput.value = savedEmail;
+
+  if (currentUser?.name && checkoutNameInput && !checkoutNameInput.value.trim()) {
+    checkoutNameInput.value = currentUser.name;
+  }
+
+  const emailToFill = currentUser?.email || savedNewsletterEmail;
+  if (emailToFill && checkoutEmailInput && !checkoutEmailInput.value.trim()) {
+    checkoutEmailInput.value = emailToFill;
   }
 }
 
@@ -1756,6 +1765,244 @@ function initNewsletterAndPromoEvents() {
 }
 
 // ==========================================
+// 6.7 ACCOUNT UTENTE (ACCEDI / REGISTRATI)
+// ==========================================
+const USERS_STORAGE_KEY = "optimist_users_v1";
+const CURRENT_USER_STORAGE_KEY = "optimist_current_user_v1";
+
+function getRegisteredUsers() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRegisteredUsers(users) {
+  localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+}
+
+function getCurrentLoggedUser() {
+  try {
+    return JSON.parse(localStorage.getItem(CURRENT_USER_STORAGE_KEY) || "null");
+  } catch {
+    return null;
+  }
+}
+
+function setCurrentLoggedUser(user) {
+  if (user) {
+    localStorage.setItem(CURRENT_USER_STORAGE_KEY, JSON.stringify(user));
+  } else {
+    localStorage.removeItem(CURRENT_USER_STORAGE_KEY);
+  }
+  updateAuthHeaderUI();
+  prefillCheckoutEmailFromNewsletter();
+}
+
+function updateAuthHeaderUI() {
+  const user = getCurrentLoggedUser();
+  const labelEl = document.getElementById("auth-btn-label");
+  if (!labelEl) return;
+
+  if (user && user.name) {
+    const firstName = user.name.trim().split(/\s+/)[0];
+    labelEl.textContent = `Ciao, ${firstName}`;
+  } else {
+    labelEl.textContent = "Accedi / Registrati";
+  }
+}
+
+function prefillRegisterFromNewsletter() {
+  const savedEmail = localStorage.getItem("optimist_newsletter_subscribed");
+  const regEmailInput = document.getElementById("reg-email");
+  const regNewsletterCheck = document.getElementById("reg-newsletter-checkbox");
+
+  if (savedEmail && regEmailInput && regNewsletterCheck) {
+    regEmailInput.value = savedEmail;
+    regNewsletterCheck.checked = true;
+  }
+}
+
+function renderAuthModalState(defaultTab = "login") {
+  const user = getCurrentLoggedUser();
+  const guestView = document.getElementById("auth-guest-view");
+  const loggedView = document.getElementById("auth-logged-view");
+  const titleEl = document.getElementById("auth-modal-title");
+
+  if (!guestView || !loggedView) return;
+
+  if (user) {
+    guestView.hidden = true;
+    loggedView.hidden = false;
+    if (titleEl) titleEl.textContent = "Il tuo Profilo";
+    const welcomeLine = document.querySelector(".auth-welcome-line");
+    if (welcomeLine) {
+      welcomeLine.innerHTML = `${escapeHtml(user.greeting || "Benvenuto/a")}, <strong id="auth-profile-name">${escapeHtml(user.name)}</strong>!`;
+    }
+    document.getElementById("auth-profile-email").textContent = user.email;
+
+    const badgeEl = document.getElementById("auth-profile-newsletter");
+    const subEmail = localStorage.getItem("optimist_newsletter_subscribed");
+    if (badgeEl) {
+      badgeEl.hidden = !(user.newsletter || (subEmail && subEmail.toLowerCase() === user.email.toLowerCase()));
+    }
+  } else {
+    guestView.hidden = false;
+    loggedView.hidden = true;
+    if (titleEl) titleEl.textContent = "Il tuo Account Botanico";
+    switchAuthTab(defaultTab);
+    prefillRegisterFromNewsletter();
+  }
+}
+
+function switchAuthTab(tabName) {
+  const isRegister = tabName === "register";
+  const loginForm = document.getElementById("login-form");
+  const registerForm = document.getElementById("register-form");
+  const loginErr = document.getElementById("login-error-msg");
+  const regErr = document.getElementById("register-error-msg");
+
+  if (loginForm) loginForm.hidden = isRegister;
+  if (registerForm) registerForm.hidden = !isRegister;
+  if (loginErr) loginErr.textContent = "";
+  if (regErr) regErr.textContent = "";
+
+  document.querySelectorAll(".auth-tab-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.authTab === tabName);
+  });
+
+  if (isRegister) {
+    prefillRegisterFromNewsletter();
+  }
+}
+
+function openAuthModal() {
+  const authModal = document.getElementById("auth-modal");
+  if (!authModal) return;
+  // Se l'utente aveva già messo l'email nella newsletter e non è ancora registrato, apriamo subito su "Registrati"
+  const hasPreNewsletter = Boolean(localStorage.getItem("optimist_newsletter_subscribed"));
+  renderAuthModalState(hasPreNewsletter ? "register" : "login");
+  authModal.hidden = false;
+}
+
+function closeAuthModal() {
+  const authModal = document.getElementById("auth-modal");
+  if (authModal) authModal.hidden = true;
+}
+
+function initAuthEvents() {
+  const openBtn = document.getElementById("open-auth-btn");
+  const closeBtn = document.getElementById("close-auth-btn");
+  const authModal = document.getElementById("auth-modal");
+  const loginForm = document.getElementById("login-form");
+  const registerForm = document.getElementById("register-form");
+  const logoutBtn = document.getElementById("logout-btn");
+
+  openBtn?.addEventListener("click", openAuthModal);
+  closeBtn?.addEventListener("click", closeAuthModal);
+  authModal?.addEventListener("click", (event) => {
+    if (event.target === authModal) closeAuthModal();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && authModal && !authModal.hidden) {
+      closeAuthModal();
+    }
+  });
+
+  document.querySelectorAll(".auth-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchAuthTab(btn.dataset.authTab));
+  });
+
+  // Registrazione
+  registerForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = document.getElementById("reg-name").value.trim();
+    const email = document.getElementById("reg-email").value.trim().toLowerCase();
+    const password = document.getElementById("reg-password").value;
+    const wantsNewsletter = document.getElementById("reg-newsletter-checkbox").checked;
+    const errEl = document.getElementById("register-error-msg");
+
+    if (name.length < 3) {
+      errEl.textContent = "Inserisci nome e cognome (min. 3 caratteri).";
+      return;
+    }
+    if (!isValidEmail(email)) {
+      errEl.textContent = "Inserisci un indirizzo email valido.";
+      return;
+    }
+    if (password.length < 6) {
+      errEl.textContent = "La password deve avere almeno 6 caratteri.";
+      return;
+    }
+
+    const users = getRegisteredUsers();
+    if (users.some((u) => u.email === email)) {
+      errEl.textContent = "Esiste già un account con questa email. Prova ad accedere.";
+      return;
+    }
+
+    const newUser = { name, email, password, newsletter: wantsNewsletter };
+    users.push(newUser);
+    saveRegisteredUsers(users);
+    setCurrentLoggedUser({ name, email, newsletter: wantsNewsletter, greeting: "Benvenuto/a" });
+
+    if (wantsNewsletter) {
+      localStorage.setItem("optimist_newsletter_subscribed", email);
+      updateNewsletterFeedbackUI();
+      if (!isWelcomePromoUsed()) {
+        if (dom.promoCodeInput) dom.promoCodeInput.value = "BENVENUTO10";
+        applyPromoCode("BENVENUTO10");
+      }
+      showToast(`✦ Benvenuto/a ${name}! Account creato e sconto 10% attivato.`);
+    } else {
+      showToast(`✦ Benvenuto/a ${name}! Account creato con successo.`);
+    }
+
+    registerForm.reset();
+    closeAuthModal();
+  });
+
+  // Accesso (Login)
+  loginForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const email = document.getElementById("login-email").value.trim().toLowerCase();
+    const password = document.getElementById("login-password").value;
+    const errEl = document.getElementById("login-error-msg");
+
+    const users = getRegisteredUsers();
+    const matched = users.find((u) => u.email === email && u.password === password);
+
+    if (!matched) {
+      errEl.textContent = "Email o password non corretti.";
+      return;
+    }
+
+    setCurrentLoggedUser({
+      name: matched.name,
+      email: matched.email,
+      newsletter: Boolean(matched.newsletter),
+      greeting: "Bentornato/a"
+    });
+
+    loginForm.reset();
+    closeAuthModal();
+    showToast(`✦ Bentornato/a, ${matched.name}!`);
+  });
+
+  // Logout
+  logoutBtn?.addEventListener("click", () => {
+    setCurrentLoggedUser(null);
+    closeAuthModal();
+    showToast("Hai effettuato il logout.");
+  });
+
+  updateAuthHeaderUI();
+}
+
+// ==========================================
 // INIZIALIZZAZIONE APPLICAZIONE
 // ==========================================
 function initApp() {
@@ -1778,6 +2025,7 @@ function initApp() {
   mountMariahTheOptimistWidget();
   initExtraEvents();
   initNewsletterAndPromoEvents();
+  initAuthEvents();
 }
 
 initApp();
