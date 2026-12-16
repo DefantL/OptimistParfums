@@ -2729,6 +2729,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   }
 }
 
+.card-base-hint {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--sage);
+  margin-top: -0.55rem;
+  margin-bottom: 0.9rem;
+}
+
 /* ==========================================================================
 15. NEWSLETTER & CODICE SCONTO BENVENUTO10
    ========================================================================== */

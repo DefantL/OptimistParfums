@@ -300,7 +300,7 @@ function renderSpecialGridCards() {
             18,00 € <small>/ 3×2 ml</small>
           </div>
           <div class="card-actions">
-            <button type="button" class="btn-quick-add" data-special-action="open-discovery">
+            <button type="button" class="btn-primary" data-special-action="open-discovery">
               Componi ora
             </button>
           </div>
@@ -360,7 +360,7 @@ function renderSpecialGridCards() {
             ${formatPrice(currentGiftAmt)} <small>/ Buono</small>
           </div>
           <div class="card-actions">
-            <button type="button" class="btn-quick-add" data-special-action="add-giftcard">
+            <button type="button" class="btn-primary" data-special-action="add-giftcard">
               Regala ora
             </button>
           </div>
