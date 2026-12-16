@@ -1843,6 +1843,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .modal-artwork-box {
     height: 240px;
   }
+
+  .footer-columns {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    text-align: center;
+  }
+
+  .footer-nav-list {
+    align-items: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
