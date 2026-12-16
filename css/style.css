@@ -1717,6 +1717,21 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   line-height: 1.45;
 }
 
+/* Badge Refill nel carrello */
+.cart-refill-badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(74, 93, 78, 0.14);
+  color: var(--sage);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
 /* ==========================================================================
    FOOTER BORDEAUX
    ========================================================================== */
