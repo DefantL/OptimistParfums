@@ -72,6 +72,7 @@ const dom = {
   sizeSelector: document.getElementById("size-selector"),
   bottleSelector: document.getElementById("bottle-selector"),
   refillOptionBtn: document.getElementById("refill-option-btn"),
+  refillInfoNote: document.getElementById("refill-info-note"),
   modalPrice: document.getElementById("modal-price"),
   modalAddBtn: document.getElementById("modal-add-btn"),
 
@@ -116,10 +117,12 @@ const dom = {
   navCatalogBtn: document.getElementById("nav-catalog-btn"),
   navHowWeWorkBtn: document.getElementById("nav-how-we-work-btn"),
   heroExploreBtn: document.getElementById("hero-explore-btn"),
-  heroProcessBtn: document.getElementById("hero-process-btn"),
   backToCatalogBtn: document.getElementById("back-to-catalog-btn"),
   processGoCatalogBtn: document.getElementById("process-go-catalog-btn"),
   brandHomeLink: document.getElementById("brand-home-link"),
+  footerCatalogBtn: document.getElementById("footer-catalog-btn"),
+  footerProcessBtn: document.getElementById("footer-process-btn"),
+  footerDiscoveryBtn: document.getElementById("footer-discovery-btn"),
   catalogSection: document.getElementById("catalogo-section"),
   howWeWorkSection: document.getElementById("how-we-work-section"),
   processStepsGrid: document.getElementById("process-steps-grid"),
@@ -526,6 +529,9 @@ function updateModalOptionButtons() {
   dom.bottleSelector?.querySelectorAll(".opt-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.type === appState.selectedBottleType);
   });
+  if (dom.refillInfoNote) {
+    dom.refillInfoNote.hidden = !String(appState.selectedBottleType).toLowerCase().includes("refill");
+  }
 }
 
 function calculateModalPrice() {
@@ -1050,6 +1056,12 @@ function renderCart() {
     .map((item) => {
       const rowTotal = item.unitPrice * item.qty;
       const sourcePerfume = catalog.find((p) => String(p.id) === String(item.id)) || catalog[0];
+      const isRefill =
+        !item.isDiscoverySet &&
+        String(item.bottleType).toLowerCase().includes("refill");
+      const refillBadgeHtml = isRefill
+        ? ` <span class="cart-refill-badge">♻ Refill</span>`
+        : "";
       const metaLabel = item.isDiscoverySet
         ? escapeHtml(item.bottleType)
         : `${item.size} ml • ${escapeHtml(item.bottleType)}`;
@@ -1060,7 +1072,7 @@ function renderCart() {
             ${sourcePerfume ? renderRealisticBottleScene(sourcePerfume) : ""}
           </div>
           <div class="cart-item-info">
-            <div class="cart-item-title">${escapeHtml(item.nome)}</div>
+            <div class="cart-item-title">${escapeHtml(item.nome)}${refillBadgeHtml}</div>
             <div class="cart-item-meta">${metaLabel}</div>
 
             <div class="cart-item-controls">
@@ -1566,7 +1578,6 @@ function initExtraEvents() {
 
   dom.navCatalogBtn?.addEventListener("click", () => switchMainView("catalog"));
   dom.navHowWeWorkBtn?.addEventListener("click", () => switchMainView("process"));
-  dom.heroProcessBtn?.addEventListener("click", () => switchMainView("process"));
   dom.backToCatalogBtn?.addEventListener("click", () => switchMainView("catalog"));
 
   dom.processGoCatalogBtn?.addEventListener("click", () => {
@@ -1584,6 +1595,13 @@ function initExtraEvents() {
     switchMainView("catalog");
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
+
+  dom.footerCatalogBtn?.addEventListener("click", () => {
+    switchMainView("catalog");
+    dom.catalogSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  dom.footerProcessBtn?.addEventListener("click", () => switchMainView("process"));
+  dom.footerDiscoveryBtn?.addEventListener("click", openDiscoveryModal);
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
