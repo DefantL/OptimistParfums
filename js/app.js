@@ -31,6 +31,7 @@ const appState = {
   promoDiscountRate: 0,
   promoFixedDiscount: 0,
   activePromoCode: "",
+  isGiftVoucherApplied: false,
 
   mariah: {
     isOpen: false,
@@ -1007,7 +1008,8 @@ function renderCart() {
   const discountAmount = Math.round(rawDiscount * 100) / 100;
   const discountedSubtotal = Math.max(0, subtotal - discountAmount);
 
-  const hasFreeShipping = discountedSubtotal >= SHIPPING_FREE_LIMIT;
+  const amountForShipping = appState.isGiftVoucherApplied ? subtotal : discountedSubtotal;
+  const hasFreeShipping = amountForShipping >= SHIPPING_FREE_LIMIT;
   const shippingCost = subtotal === 0 ? 0 : hasFreeShipping ? 0 : SHIPPING_STD_COST;
   const finalTotal = discountedSubtotal + shippingCost;
 
@@ -1210,6 +1212,7 @@ function handleCheckoutSubmit(event) {
   appState.promoDiscountRate = 0;
   appState.promoFixedDiscount = 0;
   appState.activePromoCode = "";
+  appState.isGiftVoucherApplied = false;
   if (dom.promoCodeInput) dom.promoCodeInput.value = "";
   if (dom.promoStatusMsg) dom.promoStatusMsg.hidden = true;
   appState.cart = [];
@@ -1621,6 +1624,7 @@ function applyPromoCode(rawCode) {
     appState.promoDiscountRate = 0;
     appState.promoFixedDiscount = 0;
     appState.activePromoCode = "";
+    appState.isGiftVoucherApplied = false; 
     dom.promoStatusMsg.hidden = true;
     renderCart();
     return;
@@ -1633,6 +1637,7 @@ function applyPromoCode(rawCode) {
       appState.promoDiscountRate = 0;
       appState.promoFixedDiscount = 0;
       appState.activePromoCode = "";
+      appState.isGiftVoucherApplied = false; 
       dom.promoStatusMsg.textContent = "Iscriviti prima alla newsletter per attivare questo codice.";
       dom.promoStatusMsg.classList.add("error");
       renderCart();
@@ -1643,6 +1648,7 @@ function applyPromoCode(rawCode) {
       appState.promoDiscountRate = 0;
       appState.promoFixedDiscount = 0;
       appState.activePromoCode = "";
+      appState.isGiftVoucherApplied = false; 
       dom.promoStatusMsg.textContent = "Hai già utilizzato questo codice su un ordine precedente.";
       dom.promoStatusMsg.classList.add("error");
       renderCart();
@@ -1652,6 +1658,7 @@ function applyPromoCode(rawCode) {
     appState.promoDiscountRate = 0.10;
     appState.promoFixedDiscount = 0;
     appState.activePromoCode = "BENVENUTO10";
+    appState.isGiftVoucherApplied = false; 
     dom.promoStatusMsg.textContent = "✦ Codice BENVENUTO10 applicato (-10%)!";
     dom.promoStatusMsg.classList.remove("error");
     renderCart();
@@ -1666,6 +1673,7 @@ function applyPromoCode(rawCode) {
       appState.promoDiscountRate = 0;
       appState.promoFixedDiscount = 0;
       appState.activePromoCode = "";
+      appState.isGiftVoucherApplied = false; 
       dom.promoStatusMsg.textContent = "Questo buono/Gift Card è già stato utilizzato.";
       dom.promoStatusMsg.classList.add("error");
       renderCart();
@@ -1675,6 +1683,7 @@ function applyPromoCode(rawCode) {
     appState.promoDiscountRate = 0;
     appState.promoFixedDiscount = Number(voucher.value) || 0;
     appState.activePromoCode = code;
+    appState.isGiftVoucherApplied = true; 
     dom.promoStatusMsg.textContent = `✦ ${voucher.label} applicato (-${formatPrice(appState.promoFixedDiscount)})!`;
     dom.promoStatusMsg.classList.remove("error");
     renderCart();
@@ -1684,6 +1693,7 @@ function applyPromoCode(rawCode) {
   appState.promoDiscountRate = 0;
   appState.promoFixedDiscount = 0;
   appState.activePromoCode = "";
+  appState.isGiftVoucherApplied = false; 
   dom.promoStatusMsg.textContent = "Codice promozionale non valido.";
   dom.promoStatusMsg.classList.add("error");
   renderCart();
