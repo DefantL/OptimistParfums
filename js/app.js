@@ -630,9 +630,6 @@ function populateDiscoverySetSelectors() {
       selectEl.value = wearablePerfumes[idx].nome;
     }
   });
-  if (dom.refillInfoNote) {
-    dom.refillInfoNote.hidden = !String(appState.selectedBottleType).toLowerCase().includes("refill");
-  }
 }
 
 function calculateSelectedPrice() {
@@ -735,6 +732,10 @@ window.openProductModal = function openProductModal(perfumeId) {
     dom.refillOptionBtn.hidden = !perfume.ricaricabile;
   }
 
+  if (dom.refillInfoNote) {
+    dom.refillInfoNote.hidden = !String(appState.selectedBottleType).toLowerCase().includes("refill");
+  }
+
   updateModalPriceDisplay();
   dom.productModal.hidden = false;
   document.body.style.overflow = "hidden";
@@ -779,6 +780,10 @@ function initModalEvents() {
     dom.bottleSelector.querySelectorAll(".opt-btn").forEach((b) => {
       b.classList.toggle("active", b === btn);
     });
+
+    if (dom.refillInfoNote) {
+    dom.refillInfoNote.hidden = !String(appState.selectedBottleType).toLowerCase().includes("refill");
+  }
 
     updateModalPriceDisplay();
   });
