@@ -529,6 +529,9 @@ function updateModalOptionButtons() {
   dom.bottleSelector?.querySelectorAll(".opt-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.type === appState.selectedBottleType);
   });
+  if (dom.refillInfoNote) {
+    dom.refillInfoNote.hidden = !String(appState.selectedBottleType).toLowerCase().includes("refill");
+  }
 }
 
 function calculateModalPrice() {
