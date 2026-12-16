@@ -1578,7 +1578,6 @@ function initExtraEvents() {
 
   dom.navCatalogBtn?.addEventListener("click", () => switchMainView("catalog"));
   dom.navHowWeWorkBtn?.addEventListener("click", () => switchMainView("process"));
-  dom.heroProcessBtn?.addEventListener("click", () => switchMainView("process"));
   dom.backToCatalogBtn?.addEventListener("click", () => switchMainView("catalog"));
 
   dom.processGoCatalogBtn?.addEventListener("click", () => {
@@ -1596,6 +1595,13 @@ function initExtraEvents() {
     switchMainView("catalog");
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
+
+  dom.footerCatalogBtn?.addEventListener("click", () => {
+    switchMainView("catalog");
+    dom.catalogSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  dom.footerProcessBtn?.addEventListener("click", () => switchMainView("process"));
+  dom.footerDiscoveryBtn?.addEventListener("click", openDiscoveryModal);
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
