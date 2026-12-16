@@ -1635,9 +1635,16 @@ function initCartEvents() {
   dom.clearCartBtn?.addEventListener("click", () => {
     appState.cart = [];
     appState.appliedPromoCode = null;
+    appState.activePromoCode = "";
+    appState.promoDiscountRate = 0;
+    appState.promoFixedDiscount = 0;
+    appState.isGiftVoucherApplied = false;
+    appState.hasGiftNote = false;
+    appState.giftNoteText = "";
     if (dom.promoCodeInput) dom.promoCodeInput.value = "";
-    if (dom.promoFeedbackMsg) dom.promoFeedbackMsg.hidden = true;
+    if (dom.promoStatusMsg) dom.promoStatusMsg.hidden = true;
     saveCartToStorage();
+    saveGiftNoteToStorage();
     renderCart();
     showCartStep("items");
   });
