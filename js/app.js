@@ -1,7 +1,7 @@
 /* ==========================================================================
    OPTIMIST PARFUMS — js/app.js
    Interazione UI, catalogo, modale piramide olfattiva, Discovery Set,
-   Gift Card, carrello e consigliera MariahTheOptimist
+   Gift Card, carrello (con nota regalo), storico ordini e consigliera MariahTheOptimist
    Richiede: js/products.js caricato prima di questo file
    ========================================================================== */
 
@@ -10,6 +10,9 @@
 // ==========================================
 const TOAST_DURATION_MS = 2600;
 const GIFT_VOUCHERS_STORAGE_KEY = "optimist_gift_vouchers_v1";
+const GIFT_NOTE_STORAGE_KEY = "optimist_gift_note_v1";
+const GIFT_NOTE_MAX_LENGTH = 150;
+const ORDER_HISTORY_STORAGE_KEY = "optimist_order_history_v1";
 
 const appState = {
   activeCategory: "Tutte",
@@ -23,13 +26,18 @@ const appState = {
   selectedDiscount: 0,
 
   discoverySelectedIds: [],
+  selectedGiftCardAmount: 50,
 
   cart: [],
   toastTimeoutId: null,
 
+  hasGiftNote: false,
+  giftNoteText: "",
+
   promoDiscountRate: 0,
   promoFixedDiscount: 0,
   activePromoCode: "",
+  isGiftVoucherApplied: false,
 
   mariah: {
     isOpen: false,
@@ -255,6 +263,20 @@ function renderSpecialGridCards() {
     </article>
   `;
 
+  const giftAmounts = [50, 75, 100, 150, 200];
+  const currentGiftAmt = appState.selectedGiftCardAmount || 50;
+  const giftPillsHtml = giftAmounts
+    .map(
+      (amt) => `
+        <button
+          type="button"
+          class="gift-amount-btn ${amt === currentGiftAmt ? "active" : ""}"
+          data-gift-amount="${amt}"
+        >${amt} €</button>
+      `
+    )
+    .join("");
+
   const giftCardHtml = `
     <article
       class="product-card special-grid-card"
@@ -271,7 +293,7 @@ function renderSpecialGridCards() {
         <div class="card-artwork-frame gift-card-artwork">
           <span class="gift-seal">✦</span>
           <span class="gift-brand">OPTIMISTPARFUMS</span>
-          <strong class="gift-value">GIFT CARD 50 €</strong>
+          <strong class="gift-value" id="gift-card-art-value">GIFT CARD ${currentGiftAmt} €</strong>
           <small class="gift-motto">Optimists by nature, sustainable by choice.</small>
         </div>
       </div>
@@ -280,13 +302,16 @@ function renderSpecialGridCards() {
         <p class="card-landscape-name">BUONO REGALO DIGITALE &amp; BOTANICO</p>
         <h2 class="card-title">Gift Card Botanica</h2>
         <p class="card-notes-preview">
-          <strong>Regalo perfetto:</strong> Lascia scegliere la fragranza preferita con un codice digitale valido su tutto il catalogo.
+          <strong>Scegli l'importo:</strong> valido su tutto il catalogo e sulle ricariche Refill.
         </p>
-        <p class="card-base-hint">Validità 12 mesi • Valida anche sui Refill</p>
+
+        <div class="gift-amount-selector" role="group" aria-label="Importo Gift Card">
+          ${giftPillsHtml}
+        </div>
 
         <div class="card-footer">
-          <div class="card-price">
-            50,00 € <small>/ Buono</small>
+          <div class="card-price" id="gift-card-price-label">
+            ${formatPrice(currentGiftAmt)} <small>/ Buono</small>
           </div>
           <div class="card-actions">
             <button type="button" class="btn-quick-add" data-special-action="add-giftcard">
@@ -390,7 +415,8 @@ function renderCatalog() {
 
 function addGiftCardToCart() {
   const catalog = getCatalog();
-  const giftKey = "optimist-gift-card-50";
+  const amount = Number(appState.selectedGiftCardAmount) || 50;
+  const giftKey = `optimist-gift-card-${amount}`;
   const existing = appState.cart.find((item) => item.key === giftKey);
 
   if (existing) {
@@ -399,18 +425,20 @@ function addGiftCardToCart() {
     appState.cart.push({
       key: giftKey,
       id: catalog[6]?.id || "opt-07",
-      nome: "Gift Card Botanica Optimist",
-      size: 50,
-      bottleType: "Buono Regalo Digitale (Valore 50,00 €)",
-      unitPrice: 50.00,
+      nome: `Gift Card Botanica (${amount} €)`,
+      size: amount,
+      bottleType: `Buono Regalo Digitale (Valore ${formatPrice(amount)})`,
+      unitPrice: amount,
       qty: 1,
-      isDiscoverySet: true
+      isDiscoverySet: true,
+      isGiftCard: true,
+      giftValue: amount
     });
   }
 
   saveCartToStorage();
   renderCart();
-  showToast("✦ Gift Card Botanica (50,00 €) aggiunta al carrello!");
+  showToast(`✦ Gift Card Botanica (${formatPrice(amount)}) aggiunta al carrello!`);
   openCartDrawer();
 }
 
@@ -448,6 +476,21 @@ function initCatalogEvents() {
   });
 
   dom.productsGrid?.addEventListener("click", (event) => {
+    const giftAmtBtn = event.target.closest("[data-gift-amount]");
+    if (giftAmtBtn) {
+      event.stopPropagation();
+      const chosen = Number(giftAmtBtn.dataset.giftAmount);
+      appState.selectedGiftCardAmount = chosen;
+      dom.productsGrid.querySelectorAll(".gift-amount-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.giftAmount) === chosen);
+      });
+      const artVal = document.getElementById("gift-card-art-value");
+      const priceLbl = document.getElementById("gift-card-price-label");
+      if (artVal) artVal.textContent = `GIFT CARD ${chosen} €`;
+      if (priceLbl) priceLbl.innerHTML = `${formatPrice(chosen)} <small>/ Buono</small>`;
+      return;
+    }
+
     const specialTarget = event.target.closest("[data-special-action]");
     if (specialTarget) {
       event.stopPropagation();
@@ -765,11 +808,112 @@ function initDiscoveryEvents() {
 }
 
 // ==========================================
-// 5. CARRELLO, LOCALSTORAGE E CHECKOUT
+// 5. CARRELLO, NOTA REGALO, LOCALSTORAGE E CHECKOUT
 // ==========================================
 const CART_STORAGE_KEY = typeof STORAGE_KEY !== "undefined" ? STORAGE_KEY : "optimist_parfums_cart_v1";
 const SHIPPING_FREE_LIMIT = typeof FREE_SHIPPING_THRESHOLD !== "undefined" ? FREE_SHIPPING_THRESHOLD : 50;
 const SHIPPING_STD_COST = typeof STANDARD_SHIPPING_COST !== "undefined" ? STANDARD_SHIPPING_COST : 6;
+
+function loadGiftNoteFromStorage() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(GIFT_NOTE_STORAGE_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      appState.hasGiftNote = Boolean(saved.enabled);
+      appState.giftNoteText = String(saved.text || "").slice(0, GIFT_NOTE_MAX_LENGTH);
+    }
+  } catch {
+    appState.hasGiftNote = false;
+    appState.giftNoteText = "";
+  }
+}
+
+function saveGiftNoteToStorage() {
+  try {
+    localStorage.setItem(
+      GIFT_NOTE_STORAGE_KEY,
+      JSON.stringify({
+        enabled: appState.hasGiftNote,
+        text: appState.giftNoteText
+      })
+    );
+  } catch (error) {
+    console.warn("Impossibile salvare la nota regalo nel localStorage.", error);
+  }
+}
+
+function mountGiftNoteBox() {
+  if (!dom.cartItemsView || document.getElementById("gift-note-box")) return;
+
+  const box = document.createElement("div");
+  box.id = "gift-note-box";
+  box.className = "gift-note-box";
+  box.style.cssText =
+    "margin: 14px 0; padding: 12px 14px; border-radius: 12px; border: 1px dashed rgba(74, 93, 78, 0.35); background: rgba(74, 93, 78, 0.05);";
+
+  box.innerHTML = `
+    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.92rem; font-weight: 600;">
+      <input type="checkbox" id="gift-note-checkbox">
+      <span>🎁 Aggiungi un biglietto d'auguri botanico gratuito</span>
+    </label>
+    <div id="gift-note-editor" hidden style="margin-top: 10px;">
+      <textarea
+        id="gift-note-textarea"
+        rows="3"
+        maxlength="${GIFT_NOTE_MAX_LENGTH}"
+        placeholder="Scrivi qui la tua dedica personalizzata (es. Buon compleanno, che questa fragranza ti accompagni...)"
+        style="width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(74, 93, 78, 0.3); font-family: inherit; font-size: 0.88rem; resize: vertical;"
+      ></textarea>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 0.78rem; opacity: 0.75;">
+        <span>Stampato su carta piantabile ai semi di fiori di campo</span>
+        <span id="gift-note-counter">0 / ${GIFT_NOTE_MAX_LENGTH}</span>
+      </div>
+    </div>
+  `;
+
+  if (dom.cartFooter && dom.cartFooter.parentNode === dom.cartItemsView) {
+    dom.cartItemsView.insertBefore(box, dom.cartFooter);
+  } else {
+    dom.cartItemsView.appendChild(box);
+  }
+
+  const checkbox = document.getElementById("gift-note-checkbox");
+  const editor = document.getElementById("gift-note-editor");
+  const textarea = document.getElementById("gift-note-textarea");
+  const counter = document.getElementById("gift-note-counter");
+
+  checkbox.addEventListener("change", (event) => {
+    appState.hasGiftNote = event.target.checked;
+    editor.hidden = !appState.hasGiftNote;
+    if (appState.hasGiftNote) {
+      textarea.focus();
+    }
+    saveGiftNoteToStorage();
+  });
+
+  textarea.addEventListener("input", (event) => {
+    appState.giftNoteText = event.target.value.slice(0, GIFT_NOTE_MAX_LENGTH);
+    counter.textContent = `${appState.giftNoteText.length} / ${GIFT_NOTE_MAX_LENGTH}`;
+    saveGiftNoteToStorage();
+  });
+
+  syncGiftNoteUI();
+}
+
+function syncGiftNoteUI() {
+  const box = document.getElementById("gift-note-box");
+  const checkbox = document.getElementById("gift-note-checkbox");
+  const editor = document.getElementById("gift-note-editor");
+  const textarea = document.getElementById("gift-note-textarea");
+  const counter = document.getElementById("gift-note-counter");
+
+  if (!box) return;
+
+  box.hidden = appState.cart.length === 0;
+  if (checkbox) checkbox.checked = appState.hasGiftNote;
+  if (editor) editor.hidden = !appState.hasGiftNote;
+  if (textarea) textarea.value = appState.giftNoteText;
+  if (counter) counter.textContent = `${appState.giftNoteText.length} / ${GIFT_NOTE_MAX_LENGTH}`;
+}
 
 function loadCartFromStorage() {
   try {
@@ -793,7 +937,9 @@ function loadCartFromStorage() {
         bottleType: String(item.bottleType || "Flacone Standard"),
         unitPrice: Number(item.unitPrice ?? item.price),
         qty: Math.max(1, Number.parseInt(item.qty, 10) || 1),
-        isDiscoverySet: Boolean(item.isDiscoverySet)
+        isDiscoverySet: Boolean(item.isDiscoverySet),
+        isGiftCard: Boolean(item.isGiftCard),
+        giftValue: item.giftValue !== undefined ? Number(item.giftValue) : undefined
       }));
   } catch (error) {
     console.warn("Carrello salvato non valido. Reimpostato.", error);
@@ -849,6 +995,79 @@ function markVoucherAsUsed(code) {
     vouchers[code].used = true;
     saveStoredVouchers(vouchers);
   }
+}
+
+// ==========================================
+// 5.1 STORICO ORDINI UTENTE (LOCALSTORAGE)
+// ==========================================
+function getAllOrderHistory() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(ORDER_HISTORY_STORAGE_KEY) || "{}");
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveAllOrderHistory(historyMap) {
+  try {
+    localStorage.setItem(ORDER_HISTORY_STORAGE_KEY, JSON.stringify(historyMap));
+  } catch (error) {
+    console.warn("Impossibile salvare lo storico ordini nel localStorage.", error);
+  }
+}
+
+function getOrdersForEmail(email) {
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+  if (!normalizedEmail) return [];
+  const allHistory = getAllOrderHistory();
+  return Array.isArray(allHistory[normalizedEmail]) ? allHistory[normalizedEmail] : [];
+}
+
+function recordOrderInHistory(email, orderEntry) {
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+  if (!normalizedEmail) return;
+
+  const allHistory = getAllOrderHistory();
+  const userOrders = Array.isArray(allHistory[normalizedEmail]) ? allHistory[normalizedEmail] : [];
+  userOrders.unshift(orderEntry);
+  allHistory[normalizedEmail] = userOrders.slice(0, 20);
+  saveAllOrderHistory(allHistory);
+}
+
+function reorderFromHistory(orderCode) {
+  const user = getCurrentLoggedUser();
+  if (!user?.email) return;
+
+  const orders = getOrdersForEmail(user.email);
+  const targetOrder = orders.find((o) => o.orderCode === orderCode);
+  if (!targetOrder || !Array.isArray(targetOrder.items) || targetOrder.items.length === 0) return;
+
+  targetOrder.items.forEach((savedItem) => {
+    const existing = appState.cart.find((c) => c.key === savedItem.key);
+    if (existing) {
+      existing.qty += savedItem.qty;
+    } else {
+      appState.cart.push({
+        key: String(savedItem.key),
+        id: savedItem.id,
+        nome: String(savedItem.nome),
+        size: Number(savedItem.size) || 50,
+        bottleType: String(savedItem.bottleType || "Flacone Standard"),
+        unitPrice: Number(savedItem.unitPrice) || 0,
+        qty: Math.max(1, Number(savedItem.qty) || 1),
+        isDiscoverySet: Boolean(savedItem.isDiscoverySet),
+        isGiftCard: Boolean(savedItem.isGiftCard),
+        giftValue: savedItem.giftValue !== undefined ? Number(savedItem.giftValue) : undefined
+      });
+    }
+  });
+
+  saveCartToStorage();
+  renderCart();
+  closeAuthModal();
+  showToast(`✦ Articoli dell'ordine ${orderCode} aggiunti al carrello!`);
+  openCartDrawer();
 }
 
 function showCartView(viewName) {
@@ -954,7 +1173,10 @@ function removeCartItem(itemKey) {
 
 function clearCart() {
   appState.cart = [];
+  appState.hasGiftNote = false;
+  appState.giftNoteText = "";
   saveCartToStorage();
+  saveGiftNoteToStorage();
   renderCart();
   if (typeof showToast === "function") showToast("Carrello svuotato");
 }
@@ -971,7 +1193,8 @@ function renderCart() {
   const discountAmount = Math.round(rawDiscount * 100) / 100;
   const discountedSubtotal = Math.max(0, subtotal - discountAmount);
 
-  const hasFreeShipping = discountedSubtotal >= SHIPPING_FREE_LIMIT;
+  const amountForShipping = appState.isGiftVoucherApplied ? subtotal : discountedSubtotal;
+  const hasFreeShipping = amountForShipping >= SHIPPING_FREE_LIMIT;
   const shippingCost = subtotal === 0 ? 0 : hasFreeShipping ? 0 : SHIPPING_STD_COST;
   const finalTotal = discountedSubtotal + shippingCost;
 
@@ -991,6 +1214,8 @@ function renderCart() {
       dom.shippingMessage.textContent = `Aggiungi ${formatPrice(remaining)} per ottenere la spedizione gratuita`;
     }
   }
+
+  syncGiftNoteUI();
 
   if (!dom.cartItemsList) return;
 
@@ -1120,20 +1345,23 @@ function handleCheckoutSubmit(event) {
   if (!validateCheckoutForm()) return;
 
   const customerName = document.getElementById("cust-name").value.trim();
+  const customerEmail = document.getElementById("cust-email").value.trim().toLowerCase();
   const customerAddress = document.getElementById("cust-address").value.trim();
   const customerCap = document.getElementById("cust-cap").value.trim();
   const paymentMethod = document.getElementById("cust-payment").value;
   const paidTotal = dom.cartTotalEl ? dom.cartTotalEl.textContent : formatPrice(0);
   const orderCode = "OPT-" + Math.floor(100000 + Math.random() * 900000);
+  const trimmedGiftNote = appState.hasGiftNote ? appState.giftNoteText.trim() : "";
 
   // Genera e salva i codici Buono / Gift Card acquistati nell'ordine
   const generatedVouchers = [];
   const discoveryVoucherValue = typeof DISCOVERY_SET_PRICE !== "undefined" ? DISCOVERY_SET_PRICE : 18.00;
 
   appState.cart.forEach((item) => {
-    if (item.key === "optimist-gift-card-50") {
+    if (item.key && item.key.startsWith("optimist-gift-card-")) {
+      const val = Number(item.giftValue || item.unitPrice) || 50;
       for (let i = 0; i < item.qty; i++) {
-        generatedVouchers.push(createGiftVoucher(50.00, "Gift Card 50 €"));
+        generatedVouchers.push(createGiftVoucher(val, `Gift Card ${val} €`));
       }
     } else if (item.isDiscoverySet) {
       for (let i = 0; i < item.qty; i++) {
@@ -1141,6 +1369,27 @@ function handleCheckoutSubmit(event) {
       }
     }
   });
+
+  // Salva l'ordine nello storico associato sia all'email del checkout sia all'account loggato (se diverso)
+  const loggedUser = getCurrentLoggedUser();
+  const orderSnapshot = {
+    orderCode,
+    date: new Date().toLocaleDateString("it-IT", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    }),
+    address: `${customerAddress} (${customerCap})`,
+    paymentMethod,
+    totalFormatted: paidTotal,
+    giftNote: trimmedGiftNote,
+    items: appState.cart.map((item) => ({ ...item }))
+  };
+
+  recordOrderInHistory(customerEmail, orderSnapshot);
+  if (loggedUser?.email && loggedUser.email.toLowerCase() !== customerEmail) {
+    recordOrderInHistory(loggedUser.email, orderSnapshot);
+  }
 
   // Invalida definitivamente il codice promozionale o il buono appena utilizzato
   if (appState.activePromoCode === "BENVENUTO10") {
@@ -1161,11 +1410,16 @@ function handleCheckoutSubmit(event) {
       )
       .join("");
 
+    const giftNoteHtml = trimmedGiftNote
+      ? `<p class="gift-note-receipt-line"><strong>🎁 Biglietto d'auguri botanico:</strong> <em>“${escapeHtml(trimmedGiftNote)}”</em></p>`
+      : "";
+
     dom.orderReceiptBox.innerHTML = `
       <p><strong>Codice Ordine:</strong> ${escapeHtml(orderCode)}</p>
       <p><strong>Spedizione a:</strong> ${escapeHtml(customerAddress)} (${escapeHtml(customerCap)})</p>
       <p><strong>Pagamento:</strong> ${escapeHtml(paymentMethod)}</p>
       <p><strong>Totale Pagato:</strong> ${escapeHtml(paidTotal)}</p>
+      ${giftNoteHtml}
       ${vouchersHtml}
     `;
   }
@@ -1173,16 +1427,22 @@ function handleCheckoutSubmit(event) {
   appState.promoDiscountRate = 0;
   appState.promoFixedDiscount = 0;
   appState.activePromoCode = "";
+  appState.isGiftVoucherApplied = false;
+  appState.hasGiftNote = false;
+  appState.giftNoteText = "";
   if (dom.promoCodeInput) dom.promoCodeInput.value = "";
   if (dom.promoStatusMsg) dom.promoStatusMsg.hidden = true;
   appState.cart = [];
   saveCartToStorage();
+  saveGiftNoteToStorage();
   renderCart();
   dom.checkoutForm?.reset();
   showCartView("success");
 }
 
 function initCartEvents() {
+  mountGiftNoteBox();
+
   dom.openCartBtn?.addEventListener("click", openCartDrawer);
   dom.closeCartBtn?.addEventListener("click", closeCartDrawer);
   dom.clearCartBtn?.addEventListener("click", clearCart);
@@ -1202,7 +1462,10 @@ function initCartEvents() {
     }
   });
 
-  dom.goToCheckoutBtn?.addEventListener("click", () => showCartView("checkout"));
+  dom.goToCheckoutBtn?.addEventListener("click", () => {
+    prefillCheckoutEmailFromNewsletter();
+    showCartView("checkout");
+  });
   dom.backToCartBtn?.addEventListener("click", () => showCartView("items"));
   dom.checkoutForm?.addEventListener("submit", handleCheckoutSubmit);
   dom.continueShoppingBtn?.addEventListener("click", closeCartDrawer);
@@ -1221,7 +1484,7 @@ function showToast(text) {
   if (appState.toastTimeoutId) clearTimeout(appState.toastTimeoutId);
   appState.toastTimeoutId = setTimeout(() => {
     dom.toastNotification.hidden = true;
-  }, 2400);
+  }, TOAST_DURATION_MS);
 }
 
 function triggerPerfumeSprayAnimation() {
@@ -1565,6 +1828,23 @@ function isWelcomePromoUsed() {
   return localStorage.getItem("optimist_welcome_promo_used") === "true";
 }
 
+function prefillCheckoutEmailFromNewsletter() {
+  const currentUser = getCurrentLoggedUser();
+  const savedNewsletterEmail = localStorage.getItem("optimist_newsletter_subscribed");
+
+  const checkoutNameInput = document.getElementById("cust-name");
+  const checkoutEmailInput = document.getElementById("cust-email");
+
+  if (currentUser?.name && checkoutNameInput && !checkoutNameInput.value.trim()) {
+    checkoutNameInput.value = currentUser.name;
+  }
+
+  const emailToFill = currentUser?.email || savedNewsletterEmail;
+  if (emailToFill && checkoutEmailInput && !checkoutEmailInput.value.trim()) {
+    checkoutEmailInput.value = emailToFill;
+  }
+}
+
 function updateNewsletterFeedbackUI() {
   if (!dom.newsletterFeedback) return;
   if (isNewsletterSubscribed()) {
@@ -1584,6 +1864,7 @@ function applyPromoCode(rawCode) {
     appState.promoDiscountRate = 0;
     appState.promoFixedDiscount = 0;
     appState.activePromoCode = "";
+    appState.isGiftVoucherApplied = false;
     dom.promoStatusMsg.hidden = true;
     renderCart();
     return;
@@ -1596,6 +1877,7 @@ function applyPromoCode(rawCode) {
       appState.promoDiscountRate = 0;
       appState.promoFixedDiscount = 0;
       appState.activePromoCode = "";
+      appState.isGiftVoucherApplied = false;
       dom.promoStatusMsg.textContent = "Iscriviti prima alla newsletter per attivare questo codice.";
       dom.promoStatusMsg.classList.add("error");
       renderCart();
@@ -1606,6 +1888,7 @@ function applyPromoCode(rawCode) {
       appState.promoDiscountRate = 0;
       appState.promoFixedDiscount = 0;
       appState.activePromoCode = "";
+      appState.isGiftVoucherApplied = false;
       dom.promoStatusMsg.textContent = "Hai già utilizzato questo codice su un ordine precedente.";
       dom.promoStatusMsg.classList.add("error");
       renderCart();
@@ -1615,6 +1898,7 @@ function applyPromoCode(rawCode) {
     appState.promoDiscountRate = 0.10;
     appState.promoFixedDiscount = 0;
     appState.activePromoCode = "BENVENUTO10";
+    appState.isGiftVoucherApplied = false;
     dom.promoStatusMsg.textContent = "✦ Codice BENVENUTO10 applicato (-10%)!";
     dom.promoStatusMsg.classList.remove("error");
     renderCart();
@@ -1629,6 +1913,7 @@ function applyPromoCode(rawCode) {
       appState.promoDiscountRate = 0;
       appState.promoFixedDiscount = 0;
       appState.activePromoCode = "";
+      appState.isGiftVoucherApplied = false;
       dom.promoStatusMsg.textContent = "Questo buono/Gift Card è già stato utilizzato.";
       dom.promoStatusMsg.classList.add("error");
       renderCart();
@@ -1638,6 +1923,7 @@ function applyPromoCode(rawCode) {
     appState.promoDiscountRate = 0;
     appState.promoFixedDiscount = Number(voucher.value) || 0;
     appState.activePromoCode = code;
+    appState.isGiftVoucherApplied = true;
     dom.promoStatusMsg.textContent = `✦ ${voucher.label} applicato (-${formatPrice(appState.promoFixedDiscount)})!`;
     dom.promoStatusMsg.classList.remove("error");
     renderCart();
@@ -1647,6 +1933,7 @@ function applyPromoCode(rawCode) {
   appState.promoDiscountRate = 0;
   appState.promoFixedDiscount = 0;
   appState.activePromoCode = "";
+  appState.isGiftVoucherApplied = false;
   dom.promoStatusMsg.textContent = "Codice promozionale non valido.";
   dom.promoStatusMsg.classList.add("error");
   renderCart();
@@ -1663,6 +1950,7 @@ function initNewsletterAndPromoEvents() {
     }
 
     localStorage.setItem("optimist_newsletter_subscribed", email);
+    prefillCheckoutEmailFromNewsletter();
 
     if (isWelcomePromoUsed()) {
       updateNewsletterFeedbackUI();
@@ -1693,6 +1981,326 @@ function initNewsletterAndPromoEvents() {
   });
 
   updateNewsletterFeedbackUI();
+  prefillCheckoutEmailFromNewsletter();
+}
+
+// ==========================================
+// 6.7 ACCOUNT UTENTE (ACCEDI / REGISTRATI & STORICO ORDINI)
+// ==========================================
+const USERS_STORAGE_KEY = "optimist_users_v1";
+const CURRENT_USER_STORAGE_KEY = "optimist_current_user_v1";
+
+function getRegisteredUsers() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRegisteredUsers(users) {
+  localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+}
+
+function getCurrentLoggedUser() {
+  try {
+    return JSON.parse(localStorage.getItem(CURRENT_USER_STORAGE_KEY) || "null");
+  } catch {
+    return null;
+  }
+}
+
+function setCurrentLoggedUser(user) {
+  if (user) {
+    localStorage.setItem(CURRENT_USER_STORAGE_KEY, JSON.stringify(user));
+  } else {
+    localStorage.removeItem(CURRENT_USER_STORAGE_KEY);
+  }
+  updateAuthHeaderUI();
+  prefillCheckoutEmailFromNewsletter();
+}
+
+function updateAuthHeaderUI() {
+  const user = getCurrentLoggedUser();
+  const labelEl = document.getElementById("auth-btn-label");
+  if (!labelEl) return;
+
+  if (user && user.name) {
+    const firstName = user.name.trim().split(/\s+/)[0];
+    labelEl.textContent = `Ciao, ${firstName}`;
+  } else {
+    labelEl.textContent = "Accedi / Registrati";
+  }
+}
+
+function prefillRegisterFromNewsletter() {
+  const savedEmail = localStorage.getItem("optimist_newsletter_subscribed");
+  const regEmailInput = document.getElementById("reg-email");
+  const regNewsletterCheck = document.getElementById("reg-newsletter-checkbox");
+
+  if (savedEmail && regEmailInput && regNewsletterCheck) {
+    regEmailInput.value = savedEmail;
+    regNewsletterCheck.checked = true;
+  }
+}
+
+function renderProfileOrderHistory(loggedView, userEmail) {
+  if (!loggedView) return;
+
+  let historyContainer = document.getElementById("auth-order-history-section");
+  if (!historyContainer) {
+    historyContainer = document.createElement("div");
+    historyContainer.id = "auth-order-history-section";
+    historyContainer.className = "auth-order-history";
+    historyContainer.style.cssText =
+      "margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(74, 93, 78, 0.22); text-align: left;";
+
+    const logoutBtn = document.getElementById("logout-btn");
+    if (logoutBtn && logoutBtn.parentNode === loggedView) {
+      loggedView.insertBefore(historyContainer, logoutBtn);
+    } else {
+      loggedView.appendChild(historyContainer);
+    }
+
+    historyContainer.addEventListener("click", (event) => {
+      const reorderBtn = event.target.closest("[data-reorder-code]");
+      if (reorderBtn) {
+        reorderFromHistory(reorderBtn.dataset.reorderCode);
+      }
+    });
+  }
+
+  const orders = getOrdersForEmail(userEmail);
+
+  if (orders.length === 0) {
+    historyContainer.innerHTML = `
+      <h4 style="margin: 0 0 6px; font-size: 0.95rem;">I tuoi Ordini Recenti</h4>
+      <p style="margin: 0; font-size: 0.85rem; opacity: 0.75;">
+        Non hai ancora effettuato ordini con questo account.
+      </p>
+    `;
+    return;
+  }
+
+  const ordersHtml = orders
+    .map((order) => {
+      const itemsSummary = (order.items || [])
+        .map((it) => `${escapeHtml(it.nome)} (${it.qty}×)`)
+        .join(", ");
+
+      return `
+        <div
+          class="order-history-card"
+          style="padding: 10px 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid rgba(74, 93, 78, 0.22); background: rgba(74, 93, 78, 0.04);"
+        >
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.86rem;">
+            <strong>${escapeHtml(order.orderCode)}</strong>
+            <span style="opacity: 0.75;">${escapeHtml(order.date)}</span>
+          </div>
+          <p style="margin: 5px 0 8px; font-size: 0.83rem; line-height: 1.35;">
+            ${itemsSummary}
+          </p>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <strong style="font-size: 0.88rem;">Totale: ${escapeHtml(order.totalFormatted)}</strong>
+            <button
+              type="button"
+              class="btn-outline"
+              data-reorder-code="${escapeHtml(order.orderCode)}"
+              style="padding: 4px 10px; font-size: 0.8rem;"
+            >
+              ↻ Riordina
+            </button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  historyContainer.innerHTML = `
+    <h4 style="margin: 0 0 10px; font-size: 0.95rem;">I tuoi Ordini Recenti (${orders.length})</h4>
+    <div style="max-height: 220px; overflow-y: auto; padding-right: 2px;">
+      ${ordersHtml}
+    </div>
+  `;
+}
+
+function renderAuthModalState(defaultTab = "login") {
+  const user = getCurrentLoggedUser();
+  const guestView = document.getElementById("auth-guest-view");
+  const loggedView = document.getElementById("auth-logged-view");
+  const titleEl = document.getElementById("auth-modal-title");
+
+  if (!guestView || !loggedView) return;
+
+  if (user) {
+    guestView.hidden = true;
+    loggedView.hidden = false;
+    if (titleEl) titleEl.textContent = "Il tuo Profilo";
+    const welcomeLine = document.querySelector(".auth-welcome-line");
+    if (welcomeLine) {
+      welcomeLine.innerHTML = `${escapeHtml(user.greeting || "Benvenuto/a")}, <strong id="auth-profile-name">${escapeHtml(user.name)}</strong>!`;
+    }
+    document.getElementById("auth-profile-email").textContent = user.email;
+
+    const badgeEl = document.getElementById("auth-profile-newsletter");
+    const subEmail = localStorage.getItem("optimist_newsletter_subscribed");
+    if (badgeEl) {
+      badgeEl.hidden = !(user.newsletter || (subEmail && subEmail.toLowerCase() === user.email.toLowerCase()));
+    }
+
+    renderProfileOrderHistory(loggedView, user.email);
+  } else {
+    guestView.hidden = false;
+    loggedView.hidden = true;
+    if (titleEl) titleEl.textContent = "Il tuo Account Botanico";
+    switchAuthTab(defaultTab);
+    prefillRegisterFromNewsletter();
+  }
+}
+
+function switchAuthTab(tabName) {
+  const isRegister = tabName === "register";
+  const loginForm = document.getElementById("login-form");
+  const registerForm = document.getElementById("register-form");
+  const loginErr = document.getElementById("login-error-msg");
+  const regErr = document.getElementById("register-error-msg");
+
+  if (loginForm) loginForm.hidden = isRegister;
+  if (registerForm) registerForm.hidden = !isRegister;
+  if (loginErr) loginErr.textContent = "";
+  if (regErr) regErr.textContent = "";
+
+  document.querySelectorAll(".auth-tab-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.authTab === tabName);
+  });
+
+  if (isRegister) {
+    prefillRegisterFromNewsletter();
+  }
+}
+
+function openAuthModal() {
+  const authModal = document.getElementById("auth-modal");
+  if (!authModal) return;
+  const hasPreNewsletter = Boolean(localStorage.getItem("optimist_newsletter_subscribed"));
+  renderAuthModalState(hasPreNewsletter ? "register" : "login");
+  authModal.hidden = false;
+}
+
+function closeAuthModal() {
+  const authModal = document.getElementById("auth-modal");
+  if (authModal) authModal.hidden = true;
+}
+
+function initAuthEvents() {
+  const openBtn = document.getElementById("open-auth-btn");
+  const closeBtn = document.getElementById("close-auth-btn");
+  const authModal = document.getElementById("auth-modal");
+  const loginForm = document.getElementById("login-form");
+  const registerForm = document.getElementById("register-form");
+  const logoutBtn = document.getElementById("logout-btn");
+
+  openBtn?.addEventListener("click", openAuthModal);
+  closeBtn?.addEventListener("click", closeAuthModal);
+  authModal?.addEventListener("click", (event) => {
+    if (event.target === authModal) closeAuthModal();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && authModal && !authModal.hidden) {
+      closeAuthModal();
+    }
+  });
+
+  document.querySelectorAll(".auth-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchAuthTab(btn.dataset.authTab));
+  });
+
+  // Registrazione
+  registerForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = document.getElementById("reg-name").value.trim();
+    const email = document.getElementById("reg-email").value.trim().toLowerCase();
+    const password = document.getElementById("reg-password").value;
+    const wantsNewsletter = document.getElementById("reg-newsletter-checkbox").checked;
+    const errEl = document.getElementById("register-error-msg");
+
+    if (name.length < 3) {
+      errEl.textContent = "Inserisci nome e cognome (min. 3 caratteri).";
+      return;
+    }
+    if (!isValidEmail(email)) {
+      errEl.textContent = "Inserisci un indirizzo email valido.";
+      return;
+    }
+    if (password.length < 6) {
+      errEl.textContent = "La password deve avere almeno 6 caratteri.";
+      return;
+    }
+
+    const users = getRegisteredUsers();
+    if (users.some((u) => u.email === email)) {
+      errEl.textContent = "Esiste già un account con questa email. Prova ad accedere.";
+      return;
+    }
+
+    const newUser = { name, email, password, newsletter: wantsNewsletter };
+    users.push(newUser);
+    saveRegisteredUsers(users);
+    setCurrentLoggedUser({ name, email, newsletter: wantsNewsletter, greeting: "Benvenuto/a" });
+
+    if (wantsNewsletter) {
+      localStorage.setItem("optimist_newsletter_subscribed", email);
+      updateNewsletterFeedbackUI();
+      if (!isWelcomePromoUsed()) {
+        if (dom.promoCodeInput) dom.promoCodeInput.value = "BENVENUTO10";
+        applyPromoCode("BENVENUTO10");
+      }
+      showToast(`✦ Benvenuto/a ${name}! Account creato e sconto 10% attivato.`);
+    } else {
+      showToast(`✦ Benvenuto/a ${name}! Account creato con successo.`);
+    }
+
+    registerForm.reset();
+    closeAuthModal();
+  });
+
+  // Accesso (Login)
+  loginForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const email = document.getElementById("login-email").value.trim().toLowerCase();
+    const password = document.getElementById("login-password").value;
+    const errEl = document.getElementById("login-error-msg");
+
+    const users = getRegisteredUsers();
+    const matched = users.find((u) => u.email === email && u.password === password);
+
+    if (!matched) {
+      errEl.textContent = "Email o password non corretti.";
+      return;
+    }
+
+    setCurrentLoggedUser({
+      name: matched.name,
+      email: matched.email,
+      newsletter: Boolean(matched.newsletter),
+      greeting: "Bentornato/a"
+    });
+
+    loginForm.reset();
+    closeAuthModal();
+    showToast(`✦ Bentornato/a, ${matched.name}!`);
+  });
+
+  // Logout
+  logoutBtn?.addEventListener("click", () => {
+    setCurrentLoggedUser(null);
+    closeAuthModal();
+    showToast("Hai effettuato il logout.");
+  });
+
+  updateAuthHeaderUI();
 }
 
 // ==========================================
@@ -1700,6 +2308,7 @@ function initNewsletterAndPromoEvents() {
 // ==========================================
 function initApp() {
   appState.cart = loadCartFromStorage();
+  loadGiftNoteFromStorage();
 
   // Area 1
   renderCatalog();
@@ -1710,14 +2319,15 @@ function initApp() {
   initDiscoveryEvents();
 
   // Area 3
-  renderCart();
   initCartEvents();
+  renderCart();
 
   // Area 4 (Extra)
   renderTopMarquee();
   mountMariahTheOptimistWidget();
   initExtraEvents();
   initNewsletterAndPromoEvents();
+  initAuthEvents();
 }
 
 initApp();
