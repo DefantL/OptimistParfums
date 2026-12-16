@@ -1276,6 +1276,7 @@ function closeCartDrawer() {
   dom.cartDrawer.classList.remove("open");
   dom.cartDrawer.setAttribute("aria-hidden", "true");
   dom.cartOverlay.hidden = true;
+  if (typeof setMariahVisibility === "function") setMariahVisibility(true);
 }
 
 function showCartStep(step) {
