@@ -23,6 +23,7 @@ const appState = {
   selectedDiscount: 0,
 
   discoverySelectedIds: [],
+  selectedGiftCardAmount: 50,
 
   cart: [],
   toastTimeoutId: null,
@@ -255,6 +256,20 @@ function renderSpecialGridCards() {
     </article>
   `;
 
+  const giftAmounts = [50, 75, 100, 150, 200];
+  const currentGiftAmt = appState.selectedGiftCardAmount || 50;
+  const giftPillsHtml = giftAmounts
+    .map(
+      (amt) => `
+        <button
+          type="button"
+          class="gift-amount-btn ${amt === currentGiftAmt ? "active" : ""}"
+          data-gift-amount="${amt}"
+        >${amt} €</button>
+      `
+    )
+    .join("");
+
   const giftCardHtml = `
     <article
       class="product-card special-grid-card"
@@ -271,7 +286,7 @@ function renderSpecialGridCards() {
         <div class="card-artwork-frame gift-card-artwork">
           <span class="gift-seal">✦</span>
           <span class="gift-brand">OPTIMISTPARFUMS</span>
-          <strong class="gift-value">GIFT CARD 50 €</strong>
+          <strong class="gift-value" id="gift-card-art-value">GIFT CARD ${currentGiftAmt} €</strong>
           <small class="gift-motto">Optimists by nature, sustainable by choice.</small>
         </div>
       </div>
@@ -280,13 +295,16 @@ function renderSpecialGridCards() {
         <p class="card-landscape-name">BUONO REGALO DIGITALE &amp; BOTANICO</p>
         <h2 class="card-title">Gift Card Botanica</h2>
         <p class="card-notes-preview">
-          <strong>Regalo perfetto:</strong> Lascia scegliere la fragranza preferita con un codice digitale valido su tutto il catalogo.
+          <strong>Scegli l'importo:</strong> valido su tutto il catalogo e sulle ricariche Refill.
         </p>
-        <p class="card-base-hint">Validità 12 mesi • Valida anche sui Refill</p>
+
+        <div class="gift-amount-selector" role="group" aria-label="Importo Gift Card">
+          ${giftPillsHtml}
+        </div>
 
         <div class="card-footer">
-          <div class="card-price">
-            50,00 € <small>/ Buono</small>
+          <div class="card-price" id="gift-card-price-label">
+            ${formatPrice(currentGiftAmt)} <small>/ Buono</small>
           </div>
           <div class="card-actions">
             <button type="button" class="btn-quick-add" data-special-action="add-giftcard">
@@ -390,7 +408,8 @@ function renderCatalog() {
 
 function addGiftCardToCart() {
   const catalog = getCatalog();
-  const giftKey = "optimist-gift-card-50";
+  const amount = Number(appState.selectedGiftCardAmount) || 50;
+  const giftKey = `optimist-gift-card-${amount}`;
   const existing = appState.cart.find((item) => item.key === giftKey);
 
   if (existing) {
@@ -399,18 +418,20 @@ function addGiftCardToCart() {
     appState.cart.push({
       key: giftKey,
       id: catalog[6]?.id || "opt-07",
-      nome: "Gift Card Botanica Optimist",
-      size: 50,
-      bottleType: "Buono Regalo Digitale (Valore 50,00 €)",
-      unitPrice: 50.00,
+      nome: `Gift Card Botanica (${amount} €)`,
+      size: amount,
+      bottleType: `Buono Regalo Digitale (Valore ${formatPrice(amount)})`,
+      unitPrice: amount,
       qty: 1,
-      isDiscoverySet: true
+      isDiscoverySet: true,
+      isGiftCard: true,
+      giftValue: amount
     });
   }
 
   saveCartToStorage();
   renderCart();
-  showToast("✦ Gift Card Botanica (50,00 €) aggiunta al carrello!");
+  showToast(`✦ Gift Card Botanica (${formatPrice(amount)}) aggiunta al carrello!`);
   openCartDrawer();
 }
 
@@ -448,6 +469,21 @@ function initCatalogEvents() {
   });
 
   dom.productsGrid?.addEventListener("click", (event) => {
+    const giftAmtBtn = event.target.closest("[data-gift-amount]");
+    if (giftAmtBtn) {
+      event.stopPropagation();
+      const chosen = Number(giftAmtBtn.dataset.giftAmount);
+      appState.selectedGiftCardAmount = chosen;
+      dom.productsGrid.querySelectorAll(".gift-amount-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.giftAmount) === chosen);
+      });
+      const artVal = document.getElementById("gift-card-art-value");
+      const priceLbl = document.getElementById("gift-card-price-label");
+      if (artVal) artVal.textContent = `GIFT CARD ${chosen} €`;
+      if (priceLbl) priceLbl.innerHTML = `${formatPrice(chosen)} <small>/ Buono</small>`;
+      return;
+    }
+
     const specialTarget = event.target.closest("[data-special-action]");
     if (specialTarget) {
       event.stopPropagation();
@@ -1131,9 +1167,10 @@ function handleCheckoutSubmit(event) {
   const discoveryVoucherValue = typeof DISCOVERY_SET_PRICE !== "undefined" ? DISCOVERY_SET_PRICE : 18.00;
 
   appState.cart.forEach((item) => {
-    if (item.key === "optimist-gift-card-50") {
+    if (item.key && item.key.startsWith("optimist-gift-card-")) {
+      const val = Number(item.giftValue || item.unitPrice) || 50;
       for (let i = 0; i < item.qty; i++) {
-        generatedVouchers.push(createGiftVoucher(50.00, "Gift Card 50 €"));
+        generatedVouchers.push(createGiftVoucher(val, `Gift Card ${val} €`));
       }
     } else if (item.isDiscoverySet) {
       for (let i = 0; i < item.qty; i++) {
