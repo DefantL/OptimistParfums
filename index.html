@@ -58,26 +58,25 @@
         <h1 class="hero-title">Optimists by nature, <em>sustainable by choice.</em></h1>
         <p class="hero-description">
           Estratti botanici puri in alcol biologico da grano italiano. Flaconi sagomati a tema,
-          circondati da materie prime naturali e ricaricabili con il sistema Refill (25%).
+          circondati da materie prime naturali e ricaricabili con il sistema Refill (-25%).
         </p>
         <div class="hero-actions">
-          <button type="button" id="hero-explore-btn" class="btn-primary">Scopri la fragranza</button>
+          <button type="button" id="hero-explore-btn" class="btn-primary">Esplora le fragranze</button>
           <button type="button" id="open-discovery-hero-btn" class="btn-secondary">✦ Discovery Set (3×2 ml — 18 €)</button>
-          <button type="button" id="hero-process-btn" class="btn-secondary">Come lavoriamo →</button>
         </div>
 
         <div class="hero-mini-stats">
           <div class="mini-stat">
-            <strong>100%</strong>
-            <span>Vegano &amp; Bio</span>
+            <strong>Botanico</strong>
+            <span>Estratti vegetali puri</span>
           </div>
           <div class="mini-stat">
-            <strong>10</strong>
-            <span>Paesaggi Olfattivi</span>
+            <strong>Alcol Bio</strong>
+            <span>Da grano italiano</span>
           </div>
           <div class="mini-stat">
-            <strong>-25%</strong>
-            <span>Ricarica Refill</span>
+            <strong>Cruelty-Free</strong>
+            <span>100% vegano &amp; etico</span>
           </div>
         </div>
       </div>
@@ -227,9 +226,51 @@
 
   <!-- FOOTER BORDEAUX -->
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <p><strong>OptimistParfums</strong> — Optimists by nature, sustainable by choice.</p>
-      <p class="footer-note">Alcol biologico da grano italiano • 100% Vegano &amp; Cruelty-Free • Flaconi Refill</p>
+    <div class="container footer-columns">
+      <div class="footer-col footer-brand">
+        <p class="footer-logo"><strong>✦ OptimistParfums</strong></p>
+        <p class="footer-tagline">Optimists by nature, sustainable by choice.</p>
+        <p class="footer-note">Alcol biologico da grano italiano • 100% Vegano &amp; Cruelty-Free</p>
+      </div>
+
+      <div class="footer-col">
+        <h3 class="footer-heading">Esplora</h3>
+        <ul class="footer-nav-list">
+          <li><button type="button" id="footer-catalog-btn" class="footer-link-btn">Fragranze</button></li>
+          <li><button type="button" id="footer-process-btn" class="footer-link-btn">Come lavoriamo</button></li>
+          <li><button type="button" id="footer-discovery-btn" class="footer-link-btn">Discovery Set (3×2 ml)</button></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 class="footer-heading">Contatti &amp; Social</h3>
+        <ul class="footer-nav-list">
+          <li>
+            <a
+              href="https://www.instagram.com/mariahtheoptimistt/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-link-btn footer-social-link"
+              title="Psst... dietro le quinte con Mariah ✦"
+              aria-label="Instagram di MariahTheOptimist"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <span>Instagram</span>
+            </a>
+          </li>
+          <li>
+            <a href="mailto:ciao@optimistparfums.it" class="footer-link-btn">ciao@optimistparfums.it</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p class="footer-note">© 2026 OptimistParfums — Profumeria Botanica Sostenibile</p>
     </div>
   </footer>
 
@@ -291,6 +332,9 @@
               <button type="button" class="opt-btn active" data-type="Flacone Standard" data-discount="0">Flacone Vetro</button>
               <button type="button" class="opt-btn" data-type="Ricarica Refill (-25%)" data-discount="0.25" id="refill-option-btn">♻ Ricarica Refill (-25%)</button>
             </div>
+            <p id="refill-info-note" class="refill-info-note" hidden>
+              ♻ Flacone di ricarica senza erogatore né scatola: riutilizza il tuo flacone in vetro originale.
+            </p>
           </div>
 
           <div class="modal-purchase-bar">
