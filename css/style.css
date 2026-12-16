@@ -1704,6 +1704,20 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 /* ==========================================================================
+   NOTA REFILL (MODALE)
+   ========================================================================== */
+.refill-info-note {
+  margin-top: 0.6rem;
+  padding: 0.55rem 0.78rem;
+  border-radius: var(--radius-sm);
+  background: rgba(74, 93, 78, 0.1);
+  border: 1px solid rgba(74, 93, 78, 0.25);
+  color: var(--sage);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+/* ==========================================================================
    FOOTER BORDEAUX
    ========================================================================== */
 .site-footer {
